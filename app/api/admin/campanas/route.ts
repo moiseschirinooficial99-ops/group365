@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
     name?: string; goal?: string; motive?: string; consent_origin?: string; consent_ok?: boolean; contactos?: ContactoImport[]
   }
   const name = String(b.name || '').trim().slice(0, 80)
-  const goal = (b.goal && b.goal in GOALS ? b.goal : 'captacion')
+  const goal = (b.goal && b.goal in GOALS ? b.goal : 'publicidad')
   const origen = String(b.consent_origin || '').trim().slice(0, 200)
   if (!name) return NextResponse.json({ error: 'Pon un nombre a la campaña' }, { status: 400 })
   if (!origen || !b.consent_ok) {

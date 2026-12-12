@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { ArrowLeft, PhoneCall, Play, Pause, Upload, RefreshCw, Zap } from 'lucide-react'
 
 const GOALS: Record<string, string> = {
+  publicidad: 'Leads de publicidad',
   captacion: 'Captación de vendedores', comprador: 'Compradores', reactivacion: 'Reactivar antiguos contactos', inversor: 'Inversores',
 }
 const ESTADOS: Array<[string, string, string]> = [
@@ -36,7 +37,7 @@ function leerCsv(texto: string) {
   let iTel = idx('telefono', 'movil', 'phone', 'tlf', 'celular')
   const iNom = idx('nombre', 'name', 'cliente', 'contacto')
   const iZona = idx('zona', 'poblacion', 'ciudad', 'municipio', 'zone', 'localidad')
-  const iNotas = idx('nota', 'observ', 'comentario', 'notes', 'direccion')
+  const iNotas = idx('nota', 'observ', 'comentario', 'notes', 'direccion', 'interes', 'anuncio', 'mensaje', 'formulario')
   let filas = lineas.slice(1)
   if (iTel < 0) { iTel = 0; filas = lineas } // sin cabecera: primera columna = teléfono
   return filas.map(l => {
@@ -121,7 +122,7 @@ export default function CampanasPage() {
             <Link href="/admin" className="p-2 rounded-lg bg-[#161D26] border border-white/5 text-[#8B96A5] hover:text-white"><ArrowLeft size={16} /></Link>
             <h1 className="font-playfair text-2xl md:text-3xl font-bold"><span className="gold-text">Campañas</span> <span className="text-white/40 text-lg">Alejandra llama, capta y agenda</span></h1>
           </div>
-          <button onClick={() => setNueva({ name: '', goal: 'captacion', motive: '', consent_origin: '', consent_ok: false, csv: '' })}
+          <button onClick={() => setNueva({ name: '', goal: 'publicidad', motive: '', consent_origin: '', consent_ok: false, csv: '' })}
             className="btn-primary flex items-center gap-2 px-4 py-2.5 text-sm"><Upload size={15} /> Nueva campaña</button>
         </div>
 
@@ -198,6 +199,7 @@ export default function CampanasPage() {
                     <div className={`w-28 shrink-0 text-xs ${ESTADO_COLOR[c.status]}`}>
                       {ESTADO_LABEL[c.status]}
                       <div className="text-[10px] text-[#8B96A5]">{c.attempts} intento(s){c.temperature ? ` · ${c.temperature}` : ''}</div>
+                      {(c.wa_followup_sent_at || c.wa_missed_sent_at) && <div className="text-[10px] text-[#1FA67A]">💬 WhatsApp enviado</div>}
                     </div>
                     <div className="text-xs text-[#8B96A5] flex-1 line-clamp-3">{c.result_summary || c.notes || '—'}</div>
                     {c.lead_id && <Link href="/admin/crm" className="text-[11px] text-purple-300 shrink-0">CRM →</Link>}
@@ -220,7 +222,7 @@ export default function CampanasPage() {
                 {Object.entries(GOALS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
               </select>
               <input className="input w-full" placeholder="Motivo de la llamada (opcional): «te llamo porque…»" value={nueva.motive} onChange={e => setNueva({ ...nueva, motive: e.target.value })} />
-              <input className="input w-full" placeholder="¿De dónde salen estos contactos? (formularios web, antiguos clientes…)" value={nueva.consent_origin} onChange={e => setNueva({ ...nueva, consent_origin: e.target.value })} />
+              <input className="input w-full" placeholder="¿De dónde salen? (ej. CRM de los anuncios de Meta, nov–dic)" value={nueva.consent_origin} onChange={e => setNueva({ ...nueva, consent_origin: e.target.value })} />
               <div>
                 <label className="text-xs text-[#8B96A5] flex items-center gap-2 mb-1.5">
                   <Upload size={12} /> Base de datos: CSV de Excel (columnas nombre, teléfono, zona, notas) o pégala abajo

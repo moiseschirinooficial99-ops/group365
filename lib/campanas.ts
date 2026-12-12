@@ -1,5 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
-import { sendTelegramNotification } from '@/lib/notifications'
+import { sendTelegramNotification, sendWhatsAppTemplate } from '@/lib/notifications'
+import { fmtFecha } from '@/lib/citas'
 import { lanzarLlamada, telefonoE164 } from '@/lib/voz'
 
 // Campañas de llamadas: Alejandra llama a una base de datos importada desde el panel,
@@ -9,8 +10,12 @@ import { lanzarLlamada, telefonoE164 } from '@/lib/voz'
 //   ELEVENLABS_CAMPANA_AGENT_ID   agente de captación (si falta, usa ELEVENLABS_AGENT_ID)
 //   ELEVENLABS_CAMPANA_PHONE_ID   número 611 251 818 importado en ElevenLabs (si falta, usa ELEVENLABS_PHONE_ID)
 //   CAMPANA_SIMULTANEAS           llamadas a la vez (por defecto 3; el plan de ElevenLabs marca el máximo)
+//   WHATSAPP_TEMPLATE_TRAS_LLAMADA  plantilla aprobada en Meta, 2 variables (nombre, siguiente paso). Por defecto g360_tras_llamada
+//   WHATSAPP_TEMPLATE_LLAMADA_PERDIDA plantilla aprobada en Meta, 1 variable (nombre). Por defecto g360_llamada_perdida
+// Los WhatsApp salen del número de la API (611 251 818), el mismo que ve el cliente en la llamada.
 
 export const GOALS = {
+  publicidad: { label: 'Leads de publicidad', leadType: 'contacto', motivo: 'hace poco dejaste tus datos en un anuncio nuestro pidiendo información sobre viviendas, y quería ver en qué te puedo ayudar' },
   captacion: { label: 'Captación de vendedores', leadType: 'vendedor', motivo: 'estamos ayudando a propietarios de tu zona a vender su vivienda y quería saber si te lo estás planteando' },
   comprador: { label: 'Compradores', leadType: 'comprador', motivo: 'en su día nos pediste información para comprar vivienda y tenemos opciones nuevas en tu zona' },
   reactivacion: { label: 'Reactivar antiguos contactos', leadType: 'contacto', motivo: 'hace un tiempo hablaste con nosotros y quería saber si sigues buscando o pensando en vender' },
@@ -110,7 +115,7 @@ export async function lanzarTanda(campaignId: string, cuantos = 3) {
 
   const { data: bloqueados } = await supabaseAdmin.from('do_not_call').select('phone').in('phone', cola.map((c: any) => c.phone))
   const fuera = new Set((bloqueados || []).map((b: any) => b.phone))
-  const goal = GOALS[(camp.goal as Goal) || 'captacion'] || GOALS.captacion
+  const goal = GOALS[(camp.goal as Goal) || 'publicidad'] || GOALS.publicidad
 
   let lanzadas = 0
   const errores: string[] = []
@@ -170,11 +175,44 @@ export async function buscarContactoDeLlamada(conversationId?: string, contactoI
 }
 
 export async function llamadaNoContestada(contacto: any, motivo = 'no contesta') {
+  // La primera vez que no contesta: WhatsApp desde el mismo número para que sepa quién llamaba.
+  let waMissed: string | null = null
+  if (!contacto.wa_missed_sent_at && !contacto.wa_followup_sent_at) {
+    const ok = await sendWhatsAppTemplate(contacto.phone,
+      process.env.WHATSAPP_TEMPLATE_LLAMADA_PERDIDA || 'g360_llamada_perdida', 'es', [primerNombre(contacto.name)])
+    if (ok) waMissed = new Date().toISOString()
+    else console.error('Campaña: no salió el WhatsApp de llamada perdida (¿plantilla sin aprobar?)', contacto.phone)
+  }
   await supabaseAdmin.from('call_contacts').update({
     status: 'no_contesta',
     next_call_at: horas(contacto.attempts >= 2 ? 24 : 3),
     result_summary: motivo,
+    ...(waMissed ? { wa_missed_sent_at: waMissed } : {}),
   }).eq('id', contacto.id)
+}
+
+const primerNombre = (n?: string | null) => (n || '').trim().split(/\s+/)[0] || 'hola'
+
+// Tras hablar: WhatsApp desde el 611 251 818 con el siguiente paso, para que el cliente
+// guarde el número de GROUP 360 y el seguimiento siga por ahí (el bot ve este mensaje como contexto).
+async function seguimientoWhatsApp(contacto: any, status: string, nombre: string | null) {
+  if (contacto.wa_followup_sent_at || !['cita', 'cerrado', 'interesado', 'volver_a_llamar'].includes(status)) return null
+  let paso = 'Te escribo por aquí con las opciones que hemos hablado.'
+  if (status === 'cita' || status === 'cerrado') {
+    const digitos = contacto.phone.replace(/\D/g, '').slice(-9)
+    const { data: cita } = await supabaseAdmin.from('appointments').select('starts_at, kind')
+      .ilike('phone', `%${digitos}%`).gte('starts_at', new Date().toISOString()).neq('status', 'cancelada')
+      .order('created_at', { ascending: false }).limit(1).maybeSingle()
+    paso = cita
+      ? `Tu ${cita.kind === 'visita' ? 'visita' : 'cita'} con José Luis queda para el ${fmtFecha(cita.starts_at)}. Si necesitas cambiarla, dínoslo por aquí.`
+      : 'José Luis te escribe por aquí para cerrar el día y la hora.'
+  } else if (status === 'volver_a_llamar') {
+    paso = 'Te vuelvo a llamar cuando me dijiste; si te va mejor por aquí, escríbeme.'
+  }
+  const ok = await sendWhatsAppTemplate(contacto.phone,
+    process.env.WHATSAPP_TEMPLATE_TRAS_LLAMADA || 'g360_tras_llamada', 'es', [primerNombre(nombre || contacto.name), paso])
+  if (!ok) console.error('Campaña: no salió el WhatsApp de seguimiento (¿plantilla sin aprobar?)', contacto.phone)
+  return ok ? new Date().toISOString() : null
 }
 
 type Resultado = {
@@ -227,7 +265,7 @@ export async function aplicarResultado(contacto: any, r: Resultado) {
         name: r.nombre || contacto.name || 'Contacto campaña',
         phone: contacto.phone,
         type: tipoLead,
-        source: 'llamada',
+        source: camp.goal === 'publicidad' ? 'publicidad' : 'llamada',
         status: leadStatus,
         message: `Captado por llamada (campaña «${camp.name || ''}»)`,
         notes: nota,
@@ -241,9 +279,12 @@ export async function aplicarResultado(contacto: any, r: Resultado) {
     }
   }
 
+  const waFollow = await seguimientoWhatsApp(contacto, status, r.nombre).catch(() => null)
+
   await supabaseAdmin.from('call_contacts').update({
     status, next_call_at: nextCall, result_summary: r.resumen.slice(0, 2000),
     temperature: r.temperatura, lead_id: leadId,
+    ...(waFollow ? { wa_followup_sent_at: waFollow } : {}),
     ...(r.nombre && !contacto.name ? { name: r.nombre } : {}),
   }).eq('id', contacto.id)
 

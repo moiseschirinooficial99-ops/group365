@@ -13,8 +13,8 @@
 CREATE TABLE IF NOT EXISTS call_campaigns (
   id          UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   name        TEXT NOT NULL,
-  goal        TEXT NOT NULL DEFAULT 'captacion'
-              CHECK (goal IN ('captacion', 'comprador', 'reactivacion', 'inversor')),
+  goal        TEXT NOT NULL DEFAULT 'publicidad'
+              CHECK (goal IN ('publicidad', 'captacion', 'comprador', 'reactivacion', 'inversor')),
   motive      TEXT,            -- frase que Alejandra dice al presentarse ("te llamo porque…")
   consent_origin TEXT NOT NULL, -- de dónde salen los datos (formularios web, antiguos clientes…)
   status      TEXT NOT NULL DEFAULT 'pausada'
@@ -40,6 +40,8 @@ CREATE TABLE IF NOT EXISTS call_contacts (
   result_summary  TEXT,
   temperature     TEXT,                   -- caliente | templado | frío
   lead_id         TEXT,                   -- lead creado o actualizado en el CRM
+  wa_missed_sent_at   TIMESTAMPTZ,        -- WhatsApp "te he llamado" (una sola vez)
+  wa_followup_sent_at TIMESTAMPTZ,        -- WhatsApp de seguimiento tras hablar
   created_at      TIMESTAMPTZ DEFAULT now(),
   UNIQUE (campaign_id, phone)
 );

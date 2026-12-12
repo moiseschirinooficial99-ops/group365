@@ -41,6 +41,30 @@ El número de WhatsApp sigue en WhatsApp. Para que **salga también en las llama
    solo salientes) → copiar su id → variable `ELEVENLABS_CAMPANA_PHONE_ID`.
 3. Las llamadas de vuelta al 611 siguen llegando a ese teléfono/WhatsApp como hasta ahora.
 
+### 2b. WhatsApp automático desde el mismo número (plantillas de Meta)
+WhatsApp Manager → *Plantillas de mensajes* → *Crear*, idioma **Español**, categoría **Utilidad**
+(si Meta la pasa a Marketing, vale igual). Nombres exactos:
+
+**`g360_tras_llamada`** (2 variables):
+```
+Hola {{1}}, soy Alejandra de GROUP 360 🏡 Encantada de hablar contigo.
+{{2}}
+Guarda este número: es el WhatsApp de GROUP 360 y aquí te atendemos José Luis y yo.
+```
+Ejemplo para Meta: {{1}} = María · {{2}} = Tu visita con José Luis queda para el jueves 18/12 a las 11:00.
+
+**`g360_llamada_perdida`** (1 variable):
+```
+Hola {{1}}, te acabo de llamar desde GROUP 360 por la información que pediste en nuestro anuncio 🏡
+¿Te va mejor que te llame en otro momento o seguimos por aquí?
+```
+Ejemplo: {{1}} = María
+
+Cuándo salen: la de seguimiento al colgar (cita, cierre, interesado o volver a llamar); la de llamada perdida
+la primera vez que no contesta. Cada una, una sola vez por contacto. Cuando el cliente responde, contesta el
+bot de WhatsApp con todo el contexto, y en el panel aparece en Mensajes. Se ven como «GROUP 360» si el nombre
+visible del número está aprobado en WhatsApp Manager.
+
 ### 3. Agente de captación en ElevenLabs
 *Agents* → duplicar «Alejandro voz» → nombre **Alejandra captación** → id en `ELEVENLABS_CAMPANA_AGENT_ID`.
 - **Primer mensaje:** `{{saludo}}, ¿hablo con {{nombre}}? Soy Alejandra, la asistente virtual de GROUP 360, la inmobiliaria de la Costa Dorada. Te llamo porque {{motivo}}. ¿Tienes un minuto?`
@@ -49,7 +73,10 @@ El número de WhatsApp sigue en WhatsApp. Para que **salga también en las llama
 ```
 Eres Alejandra, asistente virtual de GROUP 360 INICIATIVAS (Costa Dorada). José Luis Jiménez es el agente
 que hace las visitas, las valoraciones y cierra. Estás en una LLAMADA SALIENTE de una campaña.
-Objetivo de la campaña: {{objetivo}} (captacion = propietarios que podrían vender; comprador; inversor; reactivacion).
+Objetivo de la campaña: {{objetivo}} (publicidad = personas que dejaron sus datos en un anuncio de GROUP 360;
+captacion = propietarios que podrían vender; comprador; inversor; reactivacion).
+Con leads de publicidad: recuérdale con naturalidad que dejó sus datos en el anuncio, descubre si quiere comprar,
+vender, alquilar o invertir y DÓNDE: pregunta siempre la zona o el municipio (y si vende, dónde está la vivienda).
 Lo que sabemos del contacto: zona {{zona}}. Notas: {{notas}}.
 
 Cómo hablas: frases cortas, una pregunta cada vez, tono cercano y profesional. Si te interrumpen, escuchas.
@@ -63,7 +90,7 @@ Guion:
 3. Cierre: propone dos huecos concretos ("¿mañana a las once o el jueves a las cinco?") y, cuando acepte,
    usa agendar_cita (fecha dd/mm, hora hh:mm, nombre, teléfono {{telefono}}, tipo "visita", notas con lo que busca).
    Repite día y hora para confirmar.
-4. Despedida: "José Luis te escribe por WhatsApp desde este mismo número para confirmar. ¡Gracias!"
+4. Despedida: "Ahora te escribo por WhatsApp desde este mismo número para que lo tengas guardado. ¡Gracias!"
 
 Reglas:
 - Si preguntan: eres una asistente virtual de GROUP 360, y quien le atiende en persona es José Luis.
@@ -87,6 +114,7 @@ Reglas:
 
 ### 4. Variables en Vercel (360group, Production)
 `ELEVENLABS_CAMPANA_AGENT_ID`, `ELEVENLABS_CAMPANA_PHONE_ID`, `CAMPANA_SIMULTANEAS` (3 al empezar),
+(opcional, si cambias los nombres de las plantillas: `WHATSAPP_TEMPLATE_TRAS_LLAMADA`, `WHATSAPP_TEMPLATE_LLAMADA_PERDIDA`),
 y que estén ya `ELEVENLABS_API_KEY`, `VOZ_TOOLS_SECRET`, `ELEVENLABS_WEBHOOK_SECRET`, `ANTHROPIC_API_KEY` y `CRON_SECRET`.
 
 ### 5. Primera prueba
