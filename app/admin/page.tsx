@@ -2,7 +2,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
-import { Plus, TrendingUp, Users, Home, Calendar, Flame, X, ChevronLeft, ChevronRight, MessageSquare, Pencil, FileText, Receipt } from 'lucide-react'
+import { Plus, TrendingUp, Users, Home, Calendar, Flame, X, ChevronLeft, ChevronRight, MessageSquare, Pencil, FileText, Receipt, Bot, PhoneCall } from 'lucide-react'
 
 const SCORE_BADGE = (score: number) => {
   if (score >= 80) return 'text-red-400 bg-red-900/20 border border-red-500/30'
@@ -405,6 +405,12 @@ export default function Admin() {
             <span className="text-white/40 text-xl ml-3">Panel de Control</span>
           </h1>
           <div className="flex items-center gap-3 flex-wrap justify-end">
+            <Link href="/admin/asistente" className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/40 text-[#C9A84C] hover:bg-[#C9A84C]/25 transition-colors">
+              <Bot size={15} /> Asistente IA
+            </Link>
+            <Link href="/admin/campanas" className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-lg bg-[#161D26] border border-blue-500/25 text-blue-300 hover:bg-blue-500/10 transition-colors">
+              <PhoneCall size={15} /> Campañas
+            </Link>
             <Link href="/admin/crm" className="flex items-center gap-2 px-4 py-2.5 text-sm rounded-lg bg-[#161D26] border border-purple-500/25 text-purple-300 hover:bg-purple-500/10 transition-colors">
               <Users size={15} /> CRM
             </Link>

@@ -82,10 +82,15 @@ export function firmaWebhookValida(raw: string, header: string | null): boolean 
 }
 
 // Pide a ElevenLabs que Alejandra llame ya a este número.
-export async function lanzarLlamada(to: string, variables: Record<string, string>) {
+// Las campañas pasan su propio agente y su número (el 611 251 818, el mismo de WhatsApp).
+export async function lanzarLlamada(
+  to: string,
+  variables: Record<string, string>,
+  opts: { agentId?: string; phoneId?: string } = {},
+) {
   const key = process.env.ELEVENLABS_API_KEY
-  const agent = process.env.ELEVENLABS_AGENT_ID
-  const phone = process.env.ELEVENLABS_PHONE_ID
+  const agent = opts.agentId || process.env.ELEVENLABS_AGENT_ID
+  const phone = opts.phoneId || process.env.ELEVENLABS_PHONE_ID
   if (!key || !agent || !phone) throw new Error('Faltan ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID o ELEVENLABS_PHONE_ID')
   const res = await fetch('https://api.elevenlabs.io/v1/convai/twilio/outbound-call', {
     method: 'POST',

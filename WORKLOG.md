@@ -70,3 +70,11 @@
 - Pendiente de Moisés: ejecutar `db/sql_contabilidad_extractos.sql` (tras volcado) y poner en Vercel `GESTORA_EMAIL`, `RESEND_API_KEY`, `EMAIL_FROM` (dominio verificado) y `CRON_SECRET`.
 - Sin commit ni PR todavía.
 - Llamada desde WhatsApp: antes de llamar se extrae el nombre que el cliente escribió en el chat (y se guarda en el lead); Alejandra le saluda por su nombre. Si no lo dijo, `nombre` va vacío y Alejandra se lo pregunta (regla en el prompt de ElevenLabs).
+
+## 2026-12-12 — Campañas de llamadas + Asistente IA del panel
+- **/admin/campanas**: importar base de datos (CSV) → Alejandra llama desde el 611 251 818 (ELEVENLABS_CAMPANA_PHONE_ID), capta, agenda visita/valoración y deja el resultado en el CRM (lead nuevo o actualizado, seguimientos, Telegram). Reintentos, horario L–V 10–14 / 16–20:30, lista `do_not_call`, modo automático (tanda cada 3 min con la pantalla abierta).
+- **/admin/asistente**: chat Claude (opus-5-5) con herramientas sobre WhatsApp, CRM, agenda, campañas y marketing/vídeos; redacta, crea citas y mueve leads si se le pide; nunca envía mensajes a clientes.
+- Parte diario por Telegram: cron `/api/admin/asistente/parte` L–S 7:00 UTC (necesita CRON_SECRET).
+- `/api/voz/fin` reconoce llamadas de campaña (por conversation_id o contacto_id) y `call_initiation_failure`.
+- Pendiente Moisés: SQL `db/sql_campanas_llamadas.sql`, verificar 611 251 818 en Twilio e importarlo en ElevenLabs, agente «Alejandra captación» y variables. Guía: `docs/CAMPANAS_Y_ASISTENTE.md`.
+- Desktop: acceso «Panel Jose - GROUP 360» (Chrome --app a /admin).
