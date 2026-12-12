@@ -89,3 +89,10 @@
 - Cabecera X-Voz-Secret puesta en la herramienta enviar_whatsapp (comprobado).
 - Revisión: lanzarLlamada manda siempre todas las variables del guion (zona, notas, resumen_chat, nombre…) con valor neutro para que ElevenLabs no rechace llamadas. Build OK.
 - Pendiente Moisés: variables Vercel (ELEVENLABS_CAMPANA_AGENT_ID/PHONE_ID), SQL campañas en Supabase, merge PR #21. Luego prueba con 2 teléfonos.
+
+## 2026-12-12 (noche) — preparado para arrancar el lunes 14-dic
+- Cuenta WA del 611 conectada en ElevenLabs (canal WhatsApp, solo llamadas, Nicol asignada; mensajería apagada → Alejandro sigue con el chat).
+- Llamadas entrantes WhatsApp bloqueadas por Meta (límite 250, hace falta 2.000) → verificación de empresa enviada en el portafolio 360Group (GRUPO 360 INICIATIVAS SL, Pg. de les Palmeres 16, 43206 Reus). Al aprobarse: activar "Permitir llamadas de voz" en WhatsApp Manager.
+- Vercel prod: añadidas ELEVENLABS_CAMPANA_AGENT_ID, ELEVENLABS_CAMPANA_PHONE_ID, CAMPANA_SIMULTANEAS=3, CRON_SECRET; borrada ELEVENLABS_API_KEy.
+- PR #21 MERGEABLE/CLEAN, checks Vercel OK.
+- LUNES (Moisés): ejecutar db/sql_campanas_llamadas.sql en Supabase (solo crea tablas) + merge PR #21. Luego: comprobar plantillas g360_nicol_* aprobadas, prueba con 2 teléfonos, importar base (CSV nombre;telefono;zona;notas + origen del consentimiento). Límite 250 WhatsApp nuevos/día hasta verificación.
