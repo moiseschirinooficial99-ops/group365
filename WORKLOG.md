@@ -85,3 +85,7 @@
 - Agente "Nicol - GROUP 360" (antes Alejandra captación): guion de captación + inversores + llamadas entrantes, 7 campos de resultado, colgar al final.
 - Herramienta `enviar_whatsapp` (código + ElevenLabs; falta pegar cabecera X-Voz-Secret).
 - Plantillas WhatsApp pasan a g360_nicol_* (hay que darlas de alta en Meta con el nombre Nicol).
+- Plantillas g360_nicol_primer_contacto / tras_llamada / llamada_perdida enviadas a revisión en Meta (Marketing, Spanish).
+- Cabecera X-Voz-Secret puesta en la herramienta enviar_whatsapp (comprobado).
+- Revisión: lanzarLlamada manda siempre todas las variables del guion (zona, notas, resumen_chat, nombre…) con valor neutro para que ElevenLabs no rechace llamadas. Build OK.
+- Pendiente Moisés: variables Vercel (ELEVENLABS_CAMPANA_AGENT_ID/PHONE_ID), SQL campañas en Supabase, merge PR #21. Luego prueba con 2 teléfonos.

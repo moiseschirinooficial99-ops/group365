@@ -101,8 +101,15 @@ export async function lanzarLlamada(
       to_number: to,
       // "apertura" es la frase tras el saludo; en llamadas entrantes el agente usa su valor por defecto.
       conversation_initiation_client_data: {
+        // Todas las variables que usa el guion de Nicol van siempre, aunque sea con un valor neutro:
+        // si falta alguna, ElevenLabs puede rechazar la llamada.
         dynamic_variables: {
-          ...variables,
+          nombre: '', saludo: 'Hola', objetivo: 'publicidad', telefono: to,
+          propiedad_ficha: 'sin piso concreto', propiedad_id: '',
+          ...Object.fromEntries(Object.entries(variables).filter(([, v]) => v != null)),
+          zona: variables.zona || 'sin dato',
+          notas: variables.notas || 'ninguna',
+          resumen_chat: variables.resumen_chat || 'no ha escrito por WhatsApp',
           apertura: variables.apertura || (variables.motivo ? `Te llamo porque ${variables.motivo}. ¿Te pillo bien un momento?` : '¿En qué te puedo ayudar?'),
         },
       },
