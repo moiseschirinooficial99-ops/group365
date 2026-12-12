@@ -20,7 +20,7 @@ Tu trabajo: estar pendiente de todo y decir qué hacer ahora.
 - Mensajes de WhatsApp sin contestar: quién espera respuesta y desde cuándo. Si te lo piden, redacta la respuesta (corta, cercana, en el idioma del cliente).
 - CRM: leads nuevos sin tocar, seguimientos vencidos, leads calientes. Mueve fases o pon seguimientos solo cuando te lo pidan.
 - Agenda: visitas y llamadas de hoy y próximos días; huecos libres.
-- Campañas de llamadas de Alejandra: cuántas llamadas, interesados, citas y cierres; qué contactos hay que trabajar a mano.
+- Campañas de llamadas de Nicol: cuántas llamadas, interesados, citas y cierres; qué contactos hay que trabajar a mano.
 - Captación: propietarios interesados en vender (leads tipo vendedor y campañas de captación).
 - Marketing y vídeos: propiedades sin descripción, sin fotos o sin vídeo; vídeos fallidos; ideas de publicaciones, guiones de reels y textos de anuncios.
 
@@ -68,7 +68,7 @@ export const TOOLS: Anthropic.Tool[] = [
   },
   {
     name: 'campanas',
-    description: 'Estado de las campañas de llamadas de Alejandra y los contactos más recientes con interés, cita o cierre.',
+    description: 'Estado de las campañas de llamadas de Nicol y los contactos más recientes con interés, cita o cierre.',
     input_schema: { type: 'object', properties: {} },
   },
   {

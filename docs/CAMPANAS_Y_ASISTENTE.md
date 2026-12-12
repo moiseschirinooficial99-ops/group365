@@ -1,7 +1,7 @@
 # Campañas de llamadas + Asistente IA — GROUP 360 (12/12/2026)
 
 ## Qué hay
-- **/admin/campanas**: se importa una base de datos (CSV de Excel o pegada) y Alejandra llama, capta,
+- **/admin/campanas**: se importa una base de datos (CSV de Excel o pegada) y Nicol llama, capta,
   agenda la visita con José Luis y deja el resultado en el CRM. Desde el número **611 251 818**.
 - **/admin/asistente**: chat con IA que ve mensajes de WhatsApp, CRM, agenda, campañas y marketing
   (fotos, descripciones y vídeos) con datos reales. Redacta respuestas, crea citas y mueve leads cuando se le pide.
@@ -27,12 +27,12 @@ Resultado de cada llamada → CRM:
 Horario de llamadas: lunes a viernes de 10:00 a 14:00 y de 16:00 a 20:30 (hora de Madrid). Fuera de ese horario no sale ninguna llamada.
 
 ## WhatsApp primero (bases antiguas, opción por defecto)
-1. «Siguiente tanda» o Automático → `g360_primer_contacto` a los pendientes (L–S 9:30–21:00, máx. `CAMPANA_WA_DIARIO` al día, 150 por defecto).
-2. Pulsa **«Sí, llámame»** → Alejandra le llama al momento (agente y número de campaña).
+1. «Siguiente tanda» o Automático → `g360_nicol_primer_contacto` a los pendientes (L–S 9:30–21:00, máx. `CAMPANA_WA_DIARIO` al día, 150 por defecto).
+2. Pulsa **«Sí, llámame»** → Nicol le llama al momento (agente y número de campaña).
    **«Llámame más tarde»** → se le llama a las 3 h. **«No me interesa»** → no se le llama más.
    Cualquier otra respuesta → sigue el bot de WhatsApp («Hablando por WhatsApp») y no se le llama salvo que lo pida.
-3. Quien no responde en 48 h → Alejandra le llama (en horario de llamadas).
-Plantillas creadas el 12/12 en WhatsApp Manager (Marketing, español): `g360_primer_contacto`, `g360_tras_llamada`, `g360_llamada_perdida`.
+3. Quien no responde en 48 h → Nicol le llama (en horario de llamadas).
+Plantillas creadas el 12/12 en WhatsApp Manager (Marketing, español): `g360_nicol_primer_contacto`, `g360_nicol_tras_llamada`, `g360_nicol_llamada_perdida`.
 
 ## Pasos de Moisés (en orden)
 
@@ -40,7 +40,7 @@ Plantillas creadas el 12/12 en WhatsApp Manager (Marketing, español): `g360_pri
 Supabase (proyecto ldlppnavezugvkskvlab) → SQL Editor → pegar y ejecutar `db/sql_campanas_llamadas.sql`.
 
 ### 2. El número 611 251 818 en las llamadas
-El número de WhatsApp sigue en WhatsApp. Para que **salga también en las llamadas** de Alejandra:
+El número de WhatsApp sigue en WhatsApp. Para que **salga también en las llamadas** de Nicol:
 1. Twilio → *Phone Numbers* → *Verified Caller IDs* → *Add* → `+34611251818`. Twilio llama a ese número
    y dicta un código: hay que contestar en el teléfono donde está la SIM de esa línea.
    (Si la línea no tiene SIM porque solo la usa la API de WhatsApp, pide a la operadora un **SIP trunk**
@@ -53,15 +53,15 @@ El número de WhatsApp sigue en WhatsApp. Para que **salga también en las llama
 WhatsApp Manager → *Plantillas de mensajes* → *Crear*, idioma **Español**, categoría **Utilidad**
 (si Meta la pasa a Marketing, vale igual). Nombres exactos:
 
-**`g360_tras_llamada`** (2 variables):
+**`g360_nicol_tras_llamada`** (2 variables):
 ```
-Hola {{1}}, soy Alejandra de GROUP 360 🏡 Encantada de hablar contigo.
+Hola {{1}}, soy Nicol de GROUP 360 🏡 Encantada de hablar contigo.
 {{2}}
 Guarda este número: es el WhatsApp de GROUP 360 y aquí te atendemos José Luis y yo.
 ```
 Ejemplo para Meta: {{1}} = María · {{2}} = Tu visita con José Luis queda para el jueves 18/12 a las 11:00.
 
-**`g360_llamada_perdida`** (1 variable):
+**`g360_nicol_llamada_perdida`** (1 variable):
 ```
 Hola {{1}}, te acabo de llamar desde GROUP 360 por la información que pediste en nuestro anuncio 🏡
 ¿Te va mejor que te llame en otro momento o seguimos por aquí?
@@ -74,12 +74,12 @@ bot de WhatsApp con todo el contexto, y en el panel aparece en Mensajes. Se ven 
 visible del número está aprobado en WhatsApp Manager.
 
 ### 3. Agente de captación en ElevenLabs
-*Agents* → duplicar «Alejandro voz» → nombre **Alejandra captación** → id en `ELEVENLABS_CAMPANA_AGENT_ID`.
-- **Primer mensaje:** `{{saludo}}, ¿hablo con {{nombre}}? Soy Alejandra, la asistente virtual de GROUP 360, la inmobiliaria de la Costa Dorada. Te llamo porque {{motivo}}. ¿Tienes un minuto?`
+*Agents* → duplicar «Alejandro voz» → nombre **Nicol captación** → id en `ELEVENLABS_CAMPANA_AGENT_ID`.
+- **Primer mensaje:** `{{saludo}}, ¿hablo con {{nombre}}? Soy Nicol, la asistente virtual de GROUP 360, la inmobiliaria de la Costa Dorada. Te llamo porque {{motivo}}. ¿Tienes un minuto?`
 - **Instrucciones (system prompt):**
 
 ```
-Eres Alejandra, asistente virtual de GROUP 360 INICIATIVAS (Costa Dorada). José Luis Jiménez es el agente
+Eres Nicol, asistente virtual de GROUP 360 INICIATIVAS (Costa Dorada). José Luis Jiménez es el agente
 que hace las visitas, las valoraciones y cierra. Estás en una LLAMADA SALIENTE de una campaña.
 Objetivo de la campaña: {{objetivo}} (publicidad = personas que dejaron sus datos en un anuncio de GROUP 360;
 captacion = propietarios que podrían vender; comprador; inversor; reactivacion).
@@ -131,5 +131,18 @@ Campaña de prueba con 2 teléfonos propios → Activar → «Llamar a los sigui
 
 ## Datos que se pueden llamar
 La pantalla pide de dónde salen los contactos y una casilla de consentimiento. Valen los que han dejado sus datos
-pidiendo información (formularios, portales, WhatsApp) y los clientes con relación previa. Alejandra se presenta
+pidiendo información (formularios, portales, WhatsApp) y los clientes con relación previa. Nicol se presenta
 siempre como asistente virtual, respeta «no me llames» (lista `do_not_call`) y solo llama en el horario de arriba.
+
+## Nicol (12-dic): llamadas entrantes y enlaces por WhatsApp
+
+- El agente de voz ahora se llama **Nicol** (ElevenLabs: "Nicol - GROUP 360", `agent_3301m9mttbn2fx18zv69b5fsqz07`).
+- Número 611 251 818 verificado en Twilio e importado en ElevenLabs (`phnum_6001m9mtrxw7eymvd4f1a5rr0snq`) → `ELEVENLABS_CAMPANA_PHONE_ID`.
+- Herramienta nueva `enviar_whatsapp` → `POST /api/voz/herramientas/whatsapp` con cabecera `X-Voz-Secret`
+  (`que`: inversores | pisos | alquiler | valoracion; `telefono`, `nombre`, `propiedad_ids`).
+  Con ventana de 24 h abierta va como texto; si no, por la plantilla `g360_nicol_tras_llamada`.
+- Llamadas entrantes: si no llegan variables, `objetivo` = "entrante" y Nicol pregunta nombre y qué necesita
+  (inversores → registro en `/inversores/register`). Ojo: el 611 es "caller ID verificado", así que las llamadas
+  que entran al 611 siguen llegando al móvil, no a Nicol. Para que Nicol atienda entrantes hace falta un número
+  de Twilio español o conectar Nicol a las llamadas de WhatsApp.
+- Variable nueva `apertura`: la frase tras el saludo (`lanzarLlamada` la calcula a partir de `motivo`).

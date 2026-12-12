@@ -79,3 +79,9 @@
 - Pendiente Moisés: SQL `db/sql_campanas_llamadas.sql`, verificar 611 251 818 en Twilio e importarlo en ElevenLabs, agente «Alejandra captación» y variables. Guía: `docs/CAMPANAS_Y_ASISTENTE.md`.
 - Desktop: acceso «Panel Jose - GROUP 360» (Chrome --app a /admin).
 - 12-dic (tarde): plantillas `g360_primer_contacto`, `g360_tras_llamada`, `g360_llamada_perdida` enviadas a revisión en Meta (WABA de la cartera MACD Studios LLC, número +34 611 25 18 18 conectado, calidad Alta). Campañas con «WhatsApp primero» para bases antiguas; el webhook lee botones de plantilla; «llámame más tarde» ya no lanza llamada inmediata.
+
+### 2026-12-12 (tarde) — Nicol
+- 611 251 818 verificado en Twilio (llamada de voz) e importado en ElevenLabs.
+- Agente "Nicol - GROUP 360" (antes Alejandra captación): guion de captación + inversores + llamadas entrantes, 7 campos de resultado, colgar al final.
+- Herramienta `enviar_whatsapp` (código + ElevenLabs; falta pegar cabecera X-Voz-Secret).
+- Plantillas WhatsApp pasan a g360_nicol_* (hay que darlas de alta en Meta con el nombre Nicol).

@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { safeEqual } from '@/lib/adminAuth'
 import { supabaseAdmin } from '@/lib/supabase'
 
-// Agente de voz Alejandra (ElevenLabs Agents + número de Twilio). El bot de WhatsApp sigue siendo Alejandro.
+// Agente de voz Nicol (ElevenLabs Agents + número de Twilio). El bot de WhatsApp sigue siendo Alejandro.
 // Variables de entorno (Vercel → 360group → Settings → Environment Variables):
 //   ELEVENLABS_API_KEY         clave de la API de ElevenLabs
 //   ELEVENLABS_AGENT_ID        id del agente (en ElevenLabs se llama "Alejandro voz")
@@ -81,7 +81,7 @@ export function firmaWebhookValida(raw: string, header: string | null): boolean 
   return safeEqual(partes.v0, esperado)
 }
 
-// Pide a ElevenLabs que Alejandra llame ya a este número.
+// Pide a ElevenLabs que Nicol llame ya a este número.
 // Las campañas pasan su propio agente y su número (el 611 251 818, el mismo de WhatsApp).
 export async function lanzarLlamada(
   to: string,
@@ -99,7 +99,13 @@ export async function lanzarLlamada(
       agent_id: agent,
       agent_phone_number_id: phone,
       to_number: to,
-      conversation_initiation_client_data: { dynamic_variables: variables },
+      // "apertura" es la frase tras el saludo; en llamadas entrantes el agente usa su valor por defecto.
+      conversation_initiation_client_data: {
+        dynamic_variables: {
+          ...variables,
+          apertura: variables.apertura || (variables.motivo ? `Te llamo porque ${variables.motivo}. ¿Te pillo bien un momento?` : '¿En qué te puedo ayudar?'),
+        },
+      },
     }),
   })
   const data = await res.json().catch(() => ({}))
@@ -116,7 +122,7 @@ export function pideLlamada(texto: string): boolean {
   return /\b(llamame|llamadme|llameme|llamenme|llamarme|me (llamas|llames|llamais|llameis|llame|llamen)|me (puedes|podeis|podrias|pueden|puede|podria|podrian) (llamar|telefonear)|(quiero|prefiero|pido|solicito) (una )?llamada|hablar por (telefono|llamada)|llamada (ahora|ya|por favor))\b/.test(t)
 }
 
-// Resumen corto del chat para que Alejandra sepa de qué se ha hablado.
+// Resumen corto del chat para que Nicol sepa de qué se ha hablado.
 export function resumenChat(historial: Array<{ direction: string; message: string }>, ultimo: string): string {
   const lineas = historial.slice(0, 8).reverse()
     .map(m => `${m.direction === 'inbound' ? 'Cliente' : 'GROUP 360'}: ${(m.message || '').replace(/\s+/g, ' ').slice(0, 160)}`)

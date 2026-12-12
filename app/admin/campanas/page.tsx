@@ -121,7 +121,7 @@ export default function CampanasPage() {
         <div className="flex items-center justify-between gap-3 mb-5 flex-wrap">
           <div className="flex items-center gap-3">
             <Link href="/admin" className="p-2 rounded-lg bg-[#161D26] border border-white/5 text-[#8B96A5] hover:text-white"><ArrowLeft size={16} /></Link>
-            <h1 className="font-playfair text-2xl md:text-3xl font-bold"><span className="gold-text">Campañas</span> <span className="text-white/40 text-lg">Alejandra llama, capta y agenda</span></h1>
+            <h1 className="font-playfair text-2xl md:text-3xl font-bold"><span className="gold-text">Campañas</span> <span className="text-white/40 text-lg">Nicol llama, capta y agenda</span></h1>
           </div>
           <button onClick={() => setNueva({ name: '', goal: 'publicidad', first_channel: 'whatsapp', motive: '', consent_origin: '', consent_ok: false, csv: '' })}
             className="btn-primary flex items-center gap-2 px-4 py-2.5 text-sm"><Upload size={15} /> Nueva campaña</button>
@@ -133,7 +133,7 @@ export default function CampanasPage() {
               {info.enHorario ? '🟢 En horario de llamadas' : `⏸ Fuera de horario · ${info.horario}`}
             </span>
             {!info.configurada && <span className="px-3 py-1.5 rounded-lg border border-red-500/30 text-red-300">Faltan las claves de ElevenLabs en Vercel</span>}
-            {info.configurada && !info.numeroPropio && <span className="px-3 py-1.5 rounded-lg border border-yellow-500/30 text-yellow-300">Llamando con el número de Alejandra: falta conectar el 611 251 818</span>}
+            {info.configurada && !info.numeroPropio && <span className="px-3 py-1.5 rounded-lg border border-yellow-500/30 text-yellow-300">Llamando con el número de Nicol: falta conectar el 611 251 818</span>}
             {msg && <span className="px-3 py-1.5 rounded-lg bg-[#1B7F6F]/15 text-[#1FA67A]">{msg}</span>}
           </div>
         )}
@@ -171,8 +171,8 @@ export default function CampanasPage() {
                     <button onClick={() => { cargar(); cargarContactos() }} className="p-2 rounded-lg bg-white/5 border border-white/10 text-[#8B96A5]"><RefreshCw size={14} /></button>
                   </div>
                 </div>
-                {auto && <p className="text-[11px] text-purple-300 mt-2">Modo automático: mientras esta pantalla esté abierta, cada 3 minutos {sel.first_channel === 'whatsapp' ? 'se escribe a los siguientes por WhatsApp y Alejandra llama a quien toca' : 'Alejandra llama a una tanda'}, siempre dentro del horario.</p>}
-                {sel.first_channel === 'whatsapp' && <p className="text-[11px] text-[#8B96A5] mt-2">💬 Primero WhatsApp: quien pulsa «Sí, llámame» recibe la llamada al momento; quien responde sigue con el bot; a quien no responde en 48 h, Alejandra le llama.</p>}
+                {auto && <p className="text-[11px] text-purple-300 mt-2">Modo automático: mientras esta pantalla esté abierta, cada 3 minutos {sel.first_channel === 'whatsapp' ? 'se escribe a los siguientes por WhatsApp y Nicol llama a quien toca' : 'Nicol llama a una tanda'}, siempre dentro del horario.</p>}
+                {sel.first_channel === 'whatsapp' && <p className="text-[11px] text-[#8B96A5] mt-2">💬 Primero WhatsApp: quien pulsa «Sí, llámame» recibe la llamada al momento; quien responde sigue con el bot; a quien no responde en 48 h, Nicol le llama.</p>}
                 <div className="grid grid-cols-3 md:grid-cols-7 gap-2 mt-4">
                   {[['Total', total], ['Respondieron WA', st.en_conversacion || 0], ['Contactadas', contactadas], ['Interesados', st.interesado || 0], ['Citas', st.cita || 0], ['Cierres', st.cerrado || 0], ['Pendientes', st.pendiente || 0]].map(([l, v]) => (
                     <div key={l as string} className="bg-[#0F1419] rounded-lg p-2.5 text-center">

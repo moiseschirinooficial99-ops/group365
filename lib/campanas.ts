@@ -3,7 +3,7 @@ import { sendTelegramNotification, sendWhatsAppTemplate } from '@/lib/notificati
 import { fmtFecha } from '@/lib/citas'
 import { lanzarLlamada, telefonoE164 } from '@/lib/voz'
 
-// Campañas de llamadas: Alejandra llama a una base de datos importada desde el panel,
+// Campañas de llamadas: Nicol llama a una base de datos importada desde el panel,
 // capta, agenda visitas con José Luis y deja cada resultado en el CRM.
 //
 // Variables de entorno (Vercel → 360group):
@@ -11,9 +11,9 @@ import { lanzarLlamada, telefonoE164 } from '@/lib/voz'
 //   ELEVENLABS_CAMPANA_PHONE_ID   número 611 251 818 importado en ElevenLabs (si falta, usa ELEVENLABS_PHONE_ID)
 //   CAMPANA_SIMULTANEAS           llamadas a la vez (por defecto 3; el plan de ElevenLabs marca el máximo)
 //   CAMPANA_WA_DIARIO             máximo de WhatsApp de primer contacto en 24 h (por defecto 150, para cuidar la calidad del número)
-//   WHATSAPP_TEMPLATE_PRIMER_CONTACTO plantilla aprobada, 1 variable (nombre). Por defecto g360_primer_contacto
-//   WHATSAPP_TEMPLATE_TRAS_LLAMADA  plantilla aprobada en Meta, 2 variables (nombre, siguiente paso). Por defecto g360_tras_llamada
-//   WHATSAPP_TEMPLATE_LLAMADA_PERDIDA plantilla aprobada en Meta, 1 variable (nombre). Por defecto g360_llamada_perdida
+//   WHATSAPP_TEMPLATE_PRIMER_CONTACTO plantilla aprobada, 1 variable (nombre). Por defecto g360_nicol_primer_contacto
+//   WHATSAPP_TEMPLATE_TRAS_LLAMADA  plantilla aprobada en Meta, 2 variables (nombre, siguiente paso). Por defecto g360_nicol_tras_llamada
+//   WHATSAPP_TEMPLATE_LLAMADA_PERDIDA plantilla aprobada en Meta, 1 variable (nombre). Por defecto g360_nicol_llamada_perdida
 // Los WhatsApp salen del número de la API (611 251 818), el mismo que ve el cliente en la llamada.
 
 export const GOALS = {
@@ -184,7 +184,7 @@ export async function llamadaNoContestada(contacto: any, motivo = 'no contesta')
   let waMissed: string | null = null
   if (!contacto.wa_missed_sent_at && !contacto.wa_followup_sent_at) {
     const ok = await sendWhatsAppTemplate(contacto.phone,
-      process.env.WHATSAPP_TEMPLATE_LLAMADA_PERDIDA || 'g360_llamada_perdida', 'es', [primerNombre(contacto.name)])
+      process.env.WHATSAPP_TEMPLATE_LLAMADA_PERDIDA || 'g360_nicol_llamada_perdida', 'es', [primerNombre(contacto.name)])
     if (ok) waMissed = new Date().toISOString()
     else console.error('Campaña: no salió el WhatsApp de llamada perdida (¿plantilla sin aprobar?)', contacto.phone)
   }
@@ -215,7 +215,7 @@ async function seguimientoWhatsApp(contacto: any, status: string, nombre: string
     paso = 'Te vuelvo a llamar cuando me dijiste; si te va mejor por aquí, escríbeme.'
   }
   const ok = await sendWhatsAppTemplate(contacto.phone,
-    process.env.WHATSAPP_TEMPLATE_TRAS_LLAMADA || 'g360_tras_llamada', 'es', [primerNombre(nombre || contacto.name), paso])
+    process.env.WHATSAPP_TEMPLATE_TRAS_LLAMADA || 'g360_nicol_tras_llamada', 'es', [primerNombre(nombre || contacto.name), paso])
   if (!ok) console.error('Campaña: no salió el WhatsApp de seguimiento (¿plantilla sin aprobar?)', contacto.phone)
   return ok ? new Date().toISOString() : null
 }
@@ -339,7 +339,7 @@ export async function enviarTandaWhatsApp(campaignId: string, cuantos = 20) {
   for (const c of cola) {
     if (fuera.has(c.phone)) { await supabaseAdmin.from('call_contacts').update({ status: 'no_llamar' }).eq('id', c.id); continue }
     const ok = await sendWhatsAppTemplate(c.phone,
-      process.env.WHATSAPP_TEMPLATE_PRIMER_CONTACTO || 'g360_primer_contacto', 'es', [primerNombre(c.name)])
+      process.env.WHATSAPP_TEMPLATE_PRIMER_CONTACTO || 'g360_nicol_primer_contacto', 'es', [primerNombre(c.name)])
     if (ok) {
       enviados++
       await supabaseAdmin.from('call_contacts').update({

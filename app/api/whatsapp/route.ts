@@ -518,11 +518,11 @@ ROI estimado: ${p.estimated_roi || p.roi_percentage ? (p.estimated_roi || p.roi_
       })
     }
 
-    // El cliente pide por WhatsApp que le llamen → Alejandra (voz) le llama ya, sabiendo de qué se ha hablado.
+    // El cliente pide por WhatsApp que le llamen → Nicol (voz) le llama ya, sabiendo de qué se ha hablado.
     if (process.env.ELEVENLABS_AGENT_ID && pideLlamada(text) && !rateLimited(`voz-wa:${from}`, 2, 60 * 60 * 1000)) {
       const digitosWa = from.replace(/\D/g, '')
       // Antes de llamar, se extrae de la conversación el nombre que haya escrito (y se guarda en el lead),
-      // para que Alejandra le salude por su nombre. Si no lo dijo, Alejandra se lo pregunta al empezar.
+      // para que Nicol le salude por su nombre. Si no lo dijo, Nicol se lo pregunta al empezar.
       await syncLeadFromWhatsApp({ phone: from, latestMessage: text, history: history || [] })
       const { data: leadRow } = await supabaseAdmin.from('leads').select('name')
         .ilike('phone', `%${digitosWa.slice(-9)}%`).order('created_at', { ascending: false }).limit(1)
@@ -534,7 +534,7 @@ ROI estimado: ${p.estimated_roi || p.roi_percentage ? (p.estimated_roi || p.roi_
       try {
         const r = await lanzarLlamada(`+${digitosWa}`, {
           ...(camp?.variables || {}),
-          nombre: nombre || (campResp?.contacto?.name || '').trim().split(' ')[0],  // vacío si no lo sabemos: Alejandra se lo pregunta
+          nombre: nombre || (campResp?.contacto?.name || '').trim().split(' ')[0],  // vacío si no lo sabemos: Nicol se lo pregunta
           saludo: nombre ? `Hola ${nombre}` : 'Hola',
           motivo: 'me has pedido por WhatsApp que te llame',
           telefono: `+${digitosWa}`,
@@ -544,7 +544,7 @@ ROI estimado: ${p.estimated_roi || p.roi_percentage ? (p.estimated_roi || p.roi_
           resumen_chat: resumenChat(history || [], text),
         }, camp?.opts)
         if (campResp?.contacto) await marcarLlamadaCampana(campResp.contacto.id, r.conversation_id)
-        sendTelegramNotification(`📞 <b>Alejandra está llamando</b> a +${digitosWa} (lo pidió por WhatsApp)`).catch(() => {})
+        sendTelegramNotification(`📞 <b>Nicol está llamando</b> a +${digitosWa} (lo pidió por WhatsApp)`).catch(() => {})
       } catch (e: any) {
         console.error('WA voz:', e.message)
         aviso = 'Ahora mismo no puedo llamarte, pero José Luis te llama en unos minutos 🙏'
