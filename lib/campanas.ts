@@ -191,7 +191,7 @@ export async function llamadaNoContestada(contacto: any, motivo = 'no contesta')
   }).eq('id', contacto.id)
 }
 
-const primerNombre = (n?: string | null) => (n || '').trim().split(/\s+/)[0] || 'hola'
+const primerNombre = (n?: string | null) => (n || '').trim().split(/\s+/)[0] || '👋'
 
 // Tras hablar: WhatsApp desde el 611 251 818 con el siguiente paso, para que el cliente
 // guarde el número de GROUP 360 y el seguimiento siga por ahí (el bot ve este mensaje como contexto).
