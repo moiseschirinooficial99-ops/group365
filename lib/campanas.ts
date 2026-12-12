@@ -10,6 +10,8 @@ import { lanzarLlamada, telefonoE164 } from '@/lib/voz'
 //   ELEVENLABS_CAMPANA_AGENT_ID   agente de captación (si falta, usa ELEVENLABS_AGENT_ID)
 //   ELEVENLABS_CAMPANA_PHONE_ID   número 611 251 818 importado en ElevenLabs (si falta, usa ELEVENLABS_PHONE_ID)
 //   CAMPANA_SIMULTANEAS           llamadas a la vez (por defecto 3; el plan de ElevenLabs marca el máximo)
+//   CAMPANA_WA_DIARIO             máximo de WhatsApp de primer contacto en 24 h (por defecto 150, para cuidar la calidad del número)
+//   WHATSAPP_TEMPLATE_PRIMER_CONTACTO plantilla aprobada, 1 variable (nombre). Por defecto g360_primer_contacto
 //   WHATSAPP_TEMPLATE_TRAS_LLAMADA  plantilla aprobada en Meta, 2 variables (nombre, siguiente paso). Por defecto g360_tras_llamada
 //   WHATSAPP_TEMPLATE_LLAMADA_PERDIDA plantilla aprobada en Meta, 1 variable (nombre). Por defecto g360_llamada_perdida
 // Los WhatsApp salen del número de la API (611 251 818), el mismo que ve el cliente en la llamada.
@@ -24,7 +26,7 @@ export const GOALS = {
 export type Goal = keyof typeof GOALS
 
 export const CONTACT_STATUS: Record<string, string> = {
-  pendiente: 'Pendiente', llamando: 'Llamando…', no_contesta: 'No contesta', volver_a_llamar: 'Volver a llamar',
+  pendiente: 'Pendiente', whatsapp_enviado: 'WhatsApp enviado', en_conversacion: 'Hablando por WhatsApp', llamando: 'Llamando…', no_contesta: 'No contesta', volver_a_llamar: 'Volver a llamar',
   interesado: 'Interesado', cita: 'Cita agendada', cerrado: 'Cerrado', no_interesa: 'No le interesa',
   no_llamar: 'No llamar', error: 'Error',
 }
@@ -106,7 +108,10 @@ export async function lanzarTanda(campaignId: string, cuantos = 3) {
   const ahora = new Date().toISOString()
   const { data: cola } = await supabaseAdmin.from('call_contacts').select('*')
     .eq('campaign_id', campaignId)
-    .in('status', ['pendiente', 'no_contesta', 'volver_a_llamar'])
+    // Con "WhatsApp primero", a los nuevos no se les llama hasta que pasa el plazo sin respuesta.
+    .in('status', camp.first_channel === 'whatsapp'
+      ? ['whatsapp_enviado', 'no_contesta', 'volver_a_llamar']
+      : ['pendiente', 'no_contesta', 'volver_a_llamar'])
     .lt('attempts', camp.max_attempts || 3)
     .or(`next_call_at.is.null,next_call_at.lte.${ahora}`)
     .order('attempts', { ascending: true }).order('created_at', { ascending: true })
@@ -296,4 +301,108 @@ export async function aplicarResultado(contacto: any, r: Resultado) {
     ).catch(() => {})
   }
   return status
+}
+
+
+// ── WhatsApp primero (bases antiguas): abrir conversación antes de llamar ──
+// Lunes a sábado de 9:30 a 21:00 (hora de Madrid).
+export function enHorarioWhatsApp(d = new Date()) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('es-ES', {
+    timeZone: 'Europe/Madrid', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false,
+  }).formatToParts(d).map(x => [x.type, x.value]))
+  const min = Number(p.hour) * 60 + Number(p.minute)
+  return !String(p.weekday).toLowerCase().startsWith('dom') && min >= 9 * 60 + 30 && min < 21 * 60
+}
+
+const HORAS_SIN_RESPUESTA = 48
+
+export async function enviarTandaWhatsApp(campaignId: string, cuantos = 20) {
+  if (!enHorarioWhatsApp()) return { enviados: 0, motivo: 'WhatsApp fuera de horario (L–S 9:30–21:00).' }
+  const { data: camp } = await supabaseAdmin.from('call_campaigns').select('*').eq('id', campaignId).single()
+  if (!camp || camp.status !== 'activa') return { enviados: 0, motivo: 'La campaña está pausada.' }
+
+  // Tope diario entre todas las campañas: muchos mensajes de golpe a una base vieja bajan la calidad del número.
+  const tope = Math.max(10, Number(process.env.CAMPANA_WA_DIARIO) || 150)
+  const { count: hoy } = await supabaseAdmin.from('call_contacts').select('id', { count: 'exact', head: true })
+    .gte('wa_intro_sent_at', new Date(Date.now() - 86400_000).toISOString())
+  const huecos = Math.min(cuantos, tope - (hoy || 0))
+  if (huecos <= 0) return { enviados: 0, motivo: `Tope diario de WhatsApp alcanzado (${tope}).` }
+
+  const { data: cola } = await supabaseAdmin.from('call_contacts').select('*')
+    .eq('campaign_id', campaignId).eq('status', 'pendiente').is('wa_intro_sent_at', null)
+    .order('created_at', { ascending: true }).limit(huecos)
+  if (!cola?.length) return { enviados: 0, motivo: 'No quedan contactos por escribir.' }
+
+  const { data: bloqueados } = await supabaseAdmin.from('do_not_call').select('phone').in('phone', cola.map((c: any) => c.phone))
+  const fuera = new Set((bloqueados || []).map((b: any) => b.phone))
+  let enviados = 0, fallos = 0
+  for (const c of cola) {
+    if (fuera.has(c.phone)) { await supabaseAdmin.from('call_contacts').update({ status: 'no_llamar' }).eq('id', c.id); continue }
+    const ok = await sendWhatsAppTemplate(c.phone,
+      process.env.WHATSAPP_TEMPLATE_PRIMER_CONTACTO || 'g360_primer_contacto', 'es', [primerNombre(c.name)])
+    if (ok) {
+      enviados++
+      await supabaseAdmin.from('call_contacts').update({
+        status: 'whatsapp_enviado', wa_intro_sent_at: new Date().toISOString(), next_call_at: horas(HORAS_SIN_RESPUESTA),
+      }).eq('id', c.id)
+    } else {
+      fallos++
+      // Número sin WhatsApp o plantilla sin aprobar: se pasa a llamada directa.
+      await supabaseAdmin.from('call_contacts').update({ status: 'whatsapp_enviado', next_call_at: new Date().toISOString(),
+        result_summary: 'No se pudo enviar el WhatsApp de primer contacto' }).eq('id', c.id)
+      if (fallos >= 3 && enviados === 0) break // casi seguro que la plantilla no está aprobada
+    }
+  }
+  return { enviados, motivo: fallos ? `${fallos} sin WhatsApp (se les llamará).` : null }
+}
+
+// El cliente responde por WhatsApp a una campaña. Devuelve qué hacer:
+//   'llamar_ya'    pulsó «Sí, llámame» → el webhook lanza la llamada
+//   'mas_tarde'    «Llámame más tarde» → se llama en 3 h
+//   'no_interesa'  no se le vuelve a llamar
+//   'conversacion' sigue el bot; no se le llama salvo que lo pida
+export async function respuestaWhatsAppCampana(telefono: string, texto: string) {
+  const digitos = String(telefono).replace(/\D/g, '').slice(-9)
+  if (digitos.length !== 9) return null
+  const { data: c } = await supabaseAdmin.from('call_contacts').select('*, call_campaigns(*)')
+    .eq('phone', `+34${digitos}`).in('status', ['whatsapp_enviado', 'no_contesta', 'volver_a_llamar', 'en_conversacion'])
+    .order('created_at', { ascending: false }).limit(1).maybeSingle()
+  if (!c) return null
+
+  const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  let accion: 'llamar_ya' | 'mas_tarde' | 'no_interesa' | 'conversacion' = 'conversacion'
+  if (/no me interesa|no estoy interesad|no gracias|dejad de|no me escrib/.test(t)) accion = 'no_interesa'
+  else if (/mas tarde|luego|otro momento|otro dia|manana/.test(t)) accion = 'mas_tarde'
+  else if (/^\s*(si,? )?llamame\b/.test(t)) accion = 'llamar_ya'
+
+  const cambios: Record<string, any> =
+    accion === 'no_interesa' ? { status: 'no_interesa', next_call_at: null, result_summary: `Respondió por WhatsApp: «${texto.slice(0, 120)}»` }
+    : accion === 'mas_tarde' ? { status: 'volver_a_llamar', next_call_at: horas(3) }
+    : accion === 'llamar_ya' ? { status: 'en_conversacion', next_call_at: null }
+    : { status: 'en_conversacion', next_call_at: null }
+  await supabaseAdmin.from('call_contacts').update(cambios).eq('id', c.id)
+  if (accion !== 'no_interesa' && c.status === 'whatsapp_enviado') {
+    sendTelegramNotification(`💬 <b>Respondió al WhatsApp</b> — ${c.call_campaigns?.name || 'campaña'}\n👤 ${c.name || ''} ${c.phone}\n«${texto.slice(0, 200)}»`).catch(() => {})
+  }
+  return { contacto: c, accion }
+}
+
+// Variables y número de campaña para cuando el cliente pide la llamada por WhatsApp.
+export function opcionesLlamadaCampana(contacto: any) {
+  const camp = contacto.call_campaigns || {}
+  const goal = GOALS[(camp.goal as Goal)] || GOALS.publicidad
+  return {
+    variables: {
+      objetivo: camp.goal || 'publicidad', zona: contacto.zone || '', notas: contacto.notes || '',
+      contacto_id: contacto.id, motivo: 'me has pedido por WhatsApp que te llame', campana_motivo: camp.motive || goal.motivo,
+    },
+    opts: { agentId: process.env.ELEVENLABS_CAMPANA_AGENT_ID, phoneId: process.env.ELEVENLABS_CAMPANA_PHONE_ID },
+  }
+}
+
+export async function marcarLlamadaCampana(contactoId: string, conversationId?: string) {
+  const { data: c } = await supabaseAdmin.from('call_contacts').select('attempts').eq('id', contactoId).single()
+  await supabaseAdmin.from('call_contacts').update({
+    status: 'llamando', attempts: (c?.attempts || 0) + 1, last_call_at: new Date().toISOString(), conversation_id: conversationId || null,
+  }).eq('id', contactoId)
 }

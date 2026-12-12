@@ -78,3 +78,4 @@
 - `/api/voz/fin` reconoce llamadas de campaña (por conversation_id o contacto_id) y `call_initiation_failure`.
 - Pendiente Moisés: SQL `db/sql_campanas_llamadas.sql`, verificar 611 251 818 en Twilio e importarlo en ElevenLabs, agente «Alejandra captación» y variables. Guía: `docs/CAMPANAS_Y_ASISTENTE.md`.
 - Desktop: acceso «Panel Jose - GROUP 360» (Chrome --app a /admin).
+- 12-dic (tarde): plantillas `g360_primer_contacto`, `g360_tras_llamada`, `g360_llamada_perdida` enviadas a revisión en Meta (WABA de la cartera MACD Studios LLC, número +34 611 25 18 18 conectado, calidad Alta). Campañas con «WhatsApp primero» para bases antiguas; el webhook lee botones de plantilla; «llámame más tarde» ya no lanza llamada inmediata.

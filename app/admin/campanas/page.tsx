@@ -8,7 +8,8 @@ const GOALS: Record<string, string> = {
   captacion: 'Captación de vendedores', comprador: 'Compradores', reactivacion: 'Reactivar antiguos contactos', inversor: 'Inversores',
 }
 const ESTADOS: Array<[string, string, string]> = [
-  ['pendiente', 'Pendiente', 'text-[#8B96A5]'], ['llamando', 'Llamando…', 'text-blue-300'],
+  ['pendiente', 'Pendiente', 'text-[#8B96A5]'], ['whatsapp_enviado', 'WhatsApp enviado', 'text-[#1FA67A]'],
+  ['en_conversacion', 'Hablando por WhatsApp', 'text-emerald-300'], ['llamando', 'Llamando…', 'text-blue-300'],
   ['no_contesta', 'No contesta', 'text-[#8B96A5]'], ['volver_a_llamar', 'Volver a llamar', 'text-yellow-300'],
   ['interesado', 'Interesado', 'text-orange-300'], ['cita', 'Cita', 'text-purple-300'], ['cerrado', 'Cerrado', 'text-green-400'],
   ['no_interesa', 'No le interesa', 'text-red-300'], ['no_llamar', 'No llamar', 'text-red-400'], ['error', 'Error', 'text-red-400'],
@@ -82,7 +83,7 @@ export default function CampanasPage() {
     })
     const d = await r.json().catch(() => ({}))
     if (!r.ok) aviso(d.error || 'Error')
-    else if (accion === 'tanda') aviso(d.lanzadas ? `📞 ${d.lanzadas} llamada(s) en marcha` : d.motivo || 'Nada que llamar')
+    else if (accion === 'tanda') aviso([d.lanzadas ? `📞 ${d.lanzadas} llamada(s) en marcha` : null, d.motivo].filter(Boolean).join(' · ') || 'Nada que hacer ahora')
     await cargar(); await cargarContactos()
     return d
   }
@@ -122,7 +123,7 @@ export default function CampanasPage() {
             <Link href="/admin" className="p-2 rounded-lg bg-[#161D26] border border-white/5 text-[#8B96A5] hover:text-white"><ArrowLeft size={16} /></Link>
             <h1 className="font-playfair text-2xl md:text-3xl font-bold"><span className="gold-text">Campañas</span> <span className="text-white/40 text-lg">Alejandra llama, capta y agenda</span></h1>
           </div>
-          <button onClick={() => setNueva({ name: '', goal: 'publicidad', motive: '', consent_origin: '', consent_ok: false, csv: '' })}
+          <button onClick={() => setNueva({ name: '', goal: 'publicidad', first_channel: 'whatsapp', motive: '', consent_origin: '', consent_ok: false, csv: '' })}
             className="btn-primary flex items-center gap-2 px-4 py-2.5 text-sm"><Upload size={15} /> Nueva campaña</button>
         </div>
 
@@ -163,16 +164,17 @@ export default function CampanasPage() {
                       ? <button onClick={() => accion('activar')} className="flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg bg-green-500/15 border border-green-500/30 text-green-300"><Play size={14} /> Activar</button>
                       : <button onClick={() => { setAuto(false); accion('pausar') }} className="flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-[#8B96A5]"><Pause size={14} /> Pausar</button>}
                     <button disabled={sel.status !== 'activa'} onClick={() => accion('tanda')}
-                      className="flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/30 text-[#C9A84C] disabled:opacity-40"><PhoneCall size={14} /> Llamar a los siguientes</button>
+                      className="flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg bg-[#C9A84C]/15 border border-[#C9A84C]/30 text-[#C9A84C] disabled:opacity-40"><PhoneCall size={14} /> {sel.first_channel === 'whatsapp' ? 'Siguiente tanda' : 'Llamar a los siguientes'}</button>
                     <button disabled={sel.status !== 'activa'} onClick={() => setAuto(a => !a)}
                       className={`flex items-center gap-1.5 text-sm px-3 py-2 rounded-lg border disabled:opacity-40 ${auto ? 'bg-purple-500/20 border-purple-500/40 text-purple-200' : 'bg-white/5 border-white/10 text-[#8B96A5]'}`}>
                       <Zap size={14} /> {auto ? 'Automático ON' : 'Automático'}</button>
                     <button onClick={() => { cargar(); cargarContactos() }} className="p-2 rounded-lg bg-white/5 border border-white/10 text-[#8B96A5]"><RefreshCw size={14} /></button>
                   </div>
                 </div>
-                {auto && <p className="text-[11px] text-purple-300 mt-2">Modo automático: mientras esta pantalla esté abierta, Alejandra llama a una tanda cada 3 minutos dentro del horario.</p>}
-                <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mt-4">
-                  {[['Total', total], ['Contactadas', contactadas], ['Interesados', st.interesado || 0], ['Citas', st.cita || 0], ['Cierres', st.cerrado || 0], ['Pendientes', st.pendiente || 0]].map(([l, v]) => (
+                {auto && <p className="text-[11px] text-purple-300 mt-2">Modo automático: mientras esta pantalla esté abierta, cada 3 minutos {sel.first_channel === 'whatsapp' ? 'se escribe a los siguientes por WhatsApp y Alejandra llama a quien toca' : 'Alejandra llama a una tanda'}, siempre dentro del horario.</p>}
+                {sel.first_channel === 'whatsapp' && <p className="text-[11px] text-[#8B96A5] mt-2">💬 Primero WhatsApp: quien pulsa «Sí, llámame» recibe la llamada al momento; quien responde sigue con el bot; a quien no responde en 48 h, Alejandra le llama.</p>}
+                <div className="grid grid-cols-3 md:grid-cols-7 gap-2 mt-4">
+                  {[['Total', total], ['Respondieron WA', st.en_conversacion || 0], ['Contactadas', contactadas], ['Interesados', st.interesado || 0], ['Citas', st.cita || 0], ['Cierres', st.cerrado || 0], ['Pendientes', st.pendiente || 0]].map(([l, v]) => (
                     <div key={l as string} className="bg-[#0F1419] rounded-lg p-2.5 text-center">
                       <div className="text-white text-lg font-semibold">{v as number}</div>
                       <div className="text-[10px] text-[#8B96A5]">{l}</div>
@@ -220,6 +222,10 @@ export default function CampanasPage() {
               <input className="input w-full" placeholder="Nombre (ej. Propietarios Cambrils dic.)" value={nueva.name} onChange={e => setNueva({ ...nueva, name: e.target.value })} />
               <select className="input w-full" value={nueva.goal} onChange={e => setNueva({ ...nueva, goal: e.target.value })}>
                 {Object.entries(GOALS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+              <select className="input w-full" value={nueva.first_channel} onChange={e => setNueva({ ...nueva, first_channel: e.target.value })}>
+                <option value="whatsapp">💬 Primero WhatsApp, y se llama a quien responde o a las 48 h (base antigua)</option>
+                <option value="llamada">📞 Llamar directamente (leads recientes)</option>
               </select>
               <input className="input w-full" placeholder="Motivo de la llamada (opcional): «te llamo porque…»" value={nueva.motive} onChange={e => setNueva({ ...nueva, motive: e.target.value })} />
               <input className="input w-full" placeholder="¿De dónde salen? (ej. CRM de los anuncios de Meta, nov–dic)" value={nueva.consent_origin} onChange={e => setNueva({ ...nueva, consent_origin: e.target.value })} />

@@ -26,6 +26,14 @@ Resultado de cada llamada → CRM:
 
 Horario de llamadas: lunes a viernes de 10:00 a 14:00 y de 16:00 a 20:30 (hora de Madrid). Fuera de ese horario no sale ninguna llamada.
 
+## WhatsApp primero (bases antiguas, opción por defecto)
+1. «Siguiente tanda» o Automático → `g360_primer_contacto` a los pendientes (L–S 9:30–21:00, máx. `CAMPANA_WA_DIARIO` al día, 150 por defecto).
+2. Pulsa **«Sí, llámame»** → Alejandra le llama al momento (agente y número de campaña).
+   **«Llámame más tarde»** → se le llama a las 3 h. **«No me interesa»** → no se le llama más.
+   Cualquier otra respuesta → sigue el bot de WhatsApp («Hablando por WhatsApp») y no se le llama salvo que lo pida.
+3. Quien no responde en 48 h → Alejandra le llama (en horario de llamadas).
+Plantillas creadas el 12/12 en WhatsApp Manager (Marketing, español): `g360_primer_contacto`, `g360_tras_llamada`, `g360_llamada_perdida`.
+
 ## Pasos de Moisés (en orden)
 
 ### 1. SQL

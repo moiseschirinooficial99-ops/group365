@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS call_campaigns (
   status      TEXT NOT NULL DEFAULT 'pausada'
               CHECK (status IN ('activa', 'pausada', 'terminada')),
   max_attempts INT NOT NULL DEFAULT 3,
+  first_channel TEXT NOT NULL DEFAULT 'whatsapp'   -- whatsapp = primero un WhatsApp y se llama después
+              CHECK (first_channel IN ('whatsapp', 'llamada')),
   created_at  TIMESTAMPTZ DEFAULT now()
 );
 
@@ -31,7 +33,7 @@ CREATE TABLE IF NOT EXISTS call_contacts (
   zone            TEXT,
   notes           TEXT,
   status          TEXT NOT NULL DEFAULT 'pendiente'
-                  CHECK (status IN ('pendiente', 'llamando', 'no_contesta', 'volver_a_llamar',
+                  CHECK (status IN ('pendiente', 'whatsapp_enviado', 'en_conversacion', 'llamando', 'no_contesta', 'volver_a_llamar',
                                     'interesado', 'cita', 'cerrado', 'no_interesa', 'no_llamar', 'error')),
   attempts        INT NOT NULL DEFAULT 0,
   next_call_at    TIMESTAMPTZ,            -- cuándo se puede volver a llamar
@@ -40,6 +42,7 @@ CREATE TABLE IF NOT EXISTS call_contacts (
   result_summary  TEXT,
   temperature     TEXT,                   -- caliente | templado | frío
   lead_id         TEXT,                   -- lead creado o actualizado en el CRM
+  wa_intro_sent_at    TIMESTAMPTZ,        -- WhatsApp de primer contacto (bases antiguas)
   wa_missed_sent_at   TIMESTAMPTZ,        -- WhatsApp "te he llamado" (una sola vez)
   wa_followup_sent_at TIMESTAMPTZ,        -- WhatsApp de seguimiento tras hablar
   created_at      TIMESTAMPTZ DEFAULT now(),
@@ -48,6 +51,8 @@ CREATE TABLE IF NOT EXISTS call_contacts (
 
 CREATE INDEX IF NOT EXISTS idx_call_contacts_cola ON call_contacts(campaign_id, status, next_call_at);
 CREATE INDEX IF NOT EXISTS idx_call_contacts_conv ON call_contacts(conversation_id);
+CREATE INDEX IF NOT EXISTS idx_call_contacts_phone ON call_contacts(phone);
+CREATE INDEX IF NOT EXISTS idx_call_contacts_wa_intro ON call_contacts(wa_intro_sent_at);
 
 CREATE TABLE IF NOT EXISTS do_not_call (
   phone      TEXT PRIMARY KEY,            -- +34XXXXXXXXX

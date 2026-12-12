@@ -112,6 +112,7 @@ export async function lanzarLlamada(
 export function pideLlamada(texto: string): boolean {
   const t = texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   if (/\bno (me )?(llames|llameis|llamen|llame|llamar|llameme)\b/.test(t)) return false
+  if (/\b(mas tarde|luego|otro momento|otro dia|ahora no|manana)\b/.test(t)) return false
   return /\b(llamame|llamadme|llameme|llamenme|llamarme|me (llamas|llames|llamais|llameis|llame|llamen)|me (puedes|podeis|podrias|pueden|puede|podria|podrian) (llamar|telefonear)|(quiero|prefiero|pido|solicito) (una )?llamada|hablar por (telefono|llamada)|llamada (ahora|ya|por favor))\b/.test(t)
 }
 

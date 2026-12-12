@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { isAdmin, unauthorized } from '@/lib/adminAuth'
-import { importarContactos, lanzarTanda } from '@/lib/campanas'
+import { enviarTandaWhatsApp, importarContactos, lanzarTanda } from '@/lib/campanas'
 
 export const maxDuration = 60
 
@@ -33,7 +33,13 @@ export async function POST(req: NextRequest, { params }: Ctx) {
   if (b.accion === 'tanda') {
     const cuantos = Math.min(10, Math.max(1, Number(b.cuantos) || 3))
     try {
-      return NextResponse.json(await lanzarTanda(params.id, cuantos))
+      const { data: camp } = await supabaseAdmin.from('call_campaigns').select('first_channel').eq('id', params.id).single()
+      const wa = camp?.first_channel === 'whatsapp' ? await enviarTandaWhatsApp(params.id, cuantos * 7) : null
+      const ll = await lanzarTanda(params.id, cuantos)
+      return NextResponse.json({
+        lanzadas: ll.lanzadas, enviados: wa?.enviados || 0,
+        motivo: [wa && (wa.enviados ? `💬 ${wa.enviados} WhatsApp enviados` : wa.motivo), ll.lanzadas ? null : ll.motivo].filter(Boolean).join(' · ') || null,
+      })
     } catch (e: any) {
       return NextResponse.json({ error: e.message }, { status: 500 })
     }

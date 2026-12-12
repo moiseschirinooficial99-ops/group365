@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   if (!isAdmin(req)) return unauthorized()
   const b = await req.json().catch(() => ({})) as {
-    name?: string; goal?: string; motive?: string; consent_origin?: string; consent_ok?: boolean; contactos?: ContactoImport[]
+    name?: string; goal?: string; motive?: string; first_channel?: string; consent_origin?: string; consent_ok?: boolean; contactos?: ContactoImport[]
   }
   const name = String(b.name || '').trim().slice(0, 80)
   const goal = (b.goal && b.goal in GOALS ? b.goal : 'publicidad')
@@ -44,6 +44,7 @@ export async function POST(req: NextRequest) {
 
   const { data: camp, error } = await supabaseAdmin.from('call_campaigns').insert({
     name, goal, motive: String(b.motive || '').trim().slice(0, 300) || null, consent_origin: origen, status: 'pausada',
+    first_channel: b.first_channel === 'llamada' ? 'llamada' : 'whatsapp',
   }).select().single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
 
