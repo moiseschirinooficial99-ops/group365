@@ -318,7 +318,7 @@ En {{ciudad}}, a {{fecha}}.
 
 DE UNA PARTE
 
-GROUP 360 INICIATIVAS, S.L., con CIF B13911979 y domicilio social en Reus, Tarragona, representada por D. José Luis Jiménez Cortés, mayor de edad, con NIE X7631709X y domicilio en Plaza Libertad 15 2-2 Reus, en calidad de Administrador; en adelante, EL PERSONAL SHOPPER INMOBILIARIO (PSI).
+GROUP 360 INICIATIVAS, S.L., con CIF B13911979 y domicilio social en Carrer de la Costa Brava, 20, Reus (Tarragona), representada por D. José Luis Jiménez Cortés, mayor de edad, con NIE X7631709X y domicilio en Plaza Libertad 15 2-2 Reus, en calidad de Administrador; en adelante, EL PERSONAL SHOPPER INMOBILIARIO (PSI).
 
 Y DE OTRA PARTE
 
@@ -472,7 +472,7 @@ En {{ciudad}}, a {{fecha}}.
 
 REUNIDOS
 
-De una parte, GRUPO 360 INICIATIVAS S.L., con NIF B13911979 y domicilio en Passeig de les Palmeres, 16, 43206 Reus (Tarragona), representada por {{representante}} (en adelante, «GROUP 360»).
+De una parte, GRUPO 360 INICIATIVAS S.L., con NIF B13911979 y domicilio en Carrer de la Costa Brava, 20, Reus (Tarragona), representada por {{representante}} (en adelante, «GROUP 360»).
 
 Y de otra parte, D./Dña. {{nombre_destinatario}}, mayor de edad, con DNI/NIE {{dni_agente}}, domicilio en {{domicilio_agente}}, teléfono {{telefono_agente}} y correo electrónico {{email_destinatario}} (en adelante, «el AGENTE»).
 

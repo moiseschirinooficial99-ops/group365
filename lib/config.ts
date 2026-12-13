@@ -20,6 +20,7 @@ export const config = {
     email: 'info@group360iniciativas.com',
     whatsapp: '34611251818',
     whatsappDisplay: '+34 611 25 18 18',
+    direccion: 'Carrer de la Costa Brava, 20',
     ciudad: 'Reus',
     provincia: 'Tarragona',
     pais: 'España',
@@ -172,3 +173,7 @@ export const waLink = (msg?: string) =>
 
 export const direccionCompleta = () =>
   `${config.contacto.ciudad}, ${config.contacto.provincia}`
+
+// Domicilio de la empresa con calle (contratos, pie de los PDF y web)
+export const domicilioEmpresa = () =>
+  `${config.contacto.direccion}, ${config.contacto.ciudad} (${config.contacto.provincia})`

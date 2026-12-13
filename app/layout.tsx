@@ -82,6 +82,7 @@ const jsonLd = {
   areaServed: config.zonas,
   address: {
     '@type': 'PostalAddress',
+    streetAddress: config.contacto.direccion,
     addressLocality: config.contacto.ciudad,
     addressRegion: config.contacto.provincia,
     addressCountry: 'ES',
