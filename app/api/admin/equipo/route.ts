@@ -12,7 +12,9 @@ export async function GET(req: NextRequest) {
     .select('*')
     .order('created_at', { ascending: false })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ agentes: data || [], codigo: codigoInvitacion() })
+  const { data: firmas } = await supabaseAdmin.from('agente_contratos').select('agente_id, firmado_agente_at, firmado_g360_at')
+  const contratos = Object.fromEntries((firmas || []).map((f: any) => [f.agente_id, { agente: f.firmado_agente_at, g360: f.firmado_g360_at }]))
+  return NextResponse.json({ agentes: data || [], codigo: codigoInvitacion(), contratos })
 }
 
 // PATCH — cambiar estado, notas o quién lo trajo

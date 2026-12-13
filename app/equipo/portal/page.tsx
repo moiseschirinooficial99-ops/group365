@@ -2,9 +2,10 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
-  Bell, CalendarPlus, Check, CheckCircle2, Circle, Copy, Download, FileText, GraduationCap, Loader2,
+  Bell, CalendarPlus, Check, CheckCircle2, Circle, Copy, FileText, GraduationCap, Loader2,
   LogOut, Target, UserPlus, Users, Video, ListChecks, Compass,
 } from 'lucide-react'
+import FirmarContrato from '@/components/equipo/FirmarContrato'
 import {
   ESTADO_AGENTE_LABEL, FORMACION_PASOS, NOSOTROS, TIPO_TAREA_LABEL,
   type Aviso, type ClienteAgente, type EstadoAgente, type Reunion, type Tarea,
@@ -14,7 +15,9 @@ type Datos = {
   agente: {
     id: string; nombre: string; email: string; telefono: string; zona: string | null; estado: EstadoAgente
     autonomo: boolean; mentor: string | null; formacion: Record<string, string>; created_at: string; le_trajo: string
+    dni: string; domicilio: string
   }
+  contrato: { firmado_agente_at: string | null; firmado_g360_at: string | null; firmante_g360: string | null } | null
   tareas: Tarea[]; avisos: Aviso[]; reuniones: Reunion[]; clientes: ClienteAgente[]
   referidos: { nombre: string; estado: EstadoAgente }[]
   objetivos: { id: string; label: string; meta: number; hecho: number }[]
@@ -128,6 +131,12 @@ function Portal() {
         </div>
         <button onClick={salir} className="flex items-center gap-1.5 text-sm text-[#8B96A5] hover:text-white"><LogOut size={15} /> Salir</button>
       </div>
+
+      {/* Contrato: arriba del todo mientras no esté firmado */}
+      <section className={`${card} ${!d.contrato?.firmado_agente_at ? 'ring-1 ring-[#C9A84C]/50' : ''}`}>
+        <Titulo icono={FileText}>Mi contrato</Titulo>
+        <FirmarContrato agente={{ nombre: a.nombre, dni: a.dni, domicilio: a.domicilio }} contrato={d.contrato} onFirmado={cargar} />
+      </section>
 
       {/* Avisos */}
       {d.avisos.length > 0 && (
@@ -281,18 +290,6 @@ function Portal() {
             )
           })}
         </div>
-      </section>
-
-      {/* Contrato */}
-      <section className={card}>
-        <Titulo icono={FileText}>Mi contrato</Titulo>
-        <p className="text-sm text-[#8B96A5]">
-          Tu <b className="text-white">Acuerdo Agente 360</b> con tus datos: colaboración, formación y reparto de honorarios
-          (25 % eXp · 25 % GROUP 360 · <b className="text-[#C9A84C]">50 % para ti</b>). Léelo con calma y lo firmas con José Luis.
-        </p>
-        <a href="/api/equipo/portal/contrato" className="inline-flex items-center gap-2 mt-4 rounded-lg bg-[#C9A84C] text-[#0F1419] font-semibold px-5 py-2.5">
-          <Download size={16} /> Descargar PDF
-        </a>
       </section>
 
       {/* Mi equipo / referidos */}
