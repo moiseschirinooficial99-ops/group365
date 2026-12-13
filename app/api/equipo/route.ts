@@ -1,0 +1,86 @@
+import { NextRequest, NextResponse } from 'next/server'
+import { z } from 'zod'
+import { supabaseAdmin } from '@/lib/supabase'
+import { codigoValido } from '@/lib/equipoServer'
+import { normalizePhone, sendTelegramNotification } from '@/lib/notifications'
+
+// Alta pública de agentes desde el enlace de invitación (/equipo/unete?c=…).
+// Sin el código correcto no devuelve ni guarda nada.
+
+// GET — lista de agentes del equipo para elegir "quién te trajo"
+export async function GET(req: NextRequest) {
+  if (!codigoValido(new URL(req.url).searchParams.get('c'))) {
+    return NextResponse.json({ error: 'Enlace no válido' }, { status: 403 })
+  }
+  const { data, error } = await supabaseAdmin
+    .from('agentes')
+    .select('id, nombre')
+    .in('estado', ['formacion', 'activo'])
+    .order('nombre')
+  if (error) return NextResponse.json({ error: 'No disponible' }, { status: 500 })
+  return NextResponse.json(data || [])
+}
+
+const Alta = z.object({
+  c: z.string(),
+  nombre: z.string().trim().min(3).max(120),
+  dni: z.string().trim().max(20).optional().default(''),
+  telefono: z.string().trim().min(9).max(20),
+  email: z.string().trim().toLowerCase().email().max(160),
+  domicilio: z.string().trim().max(200).optional().default(''),
+  zona: z.string().trim().max(80).optional().default(''),
+  autonomo: z.boolean().default(false),
+  experiencia: z.string().trim().max(500).optional().default(''),
+  referido_por: z.string().uuid().nullable().optional(),
+  web: z.string().optional(), // trampa anti-bots: las personas no lo ven
+})
+
+// POST — guarda el alta como "pendiente" y avisa por Telegram
+export async function POST(req: NextRequest) {
+  let body: z.infer<typeof Alta>
+  try {
+    body = Alta.parse(await req.json())
+  } catch {
+    return NextResponse.json({ error: 'Revisa los datos: nombre, teléfono y email son obligatorios.' }, { status: 400 })
+  }
+  if (!codigoValido(body.c)) return NextResponse.json({ error: 'Enlace no válido' }, { status: 403 })
+  if (body.web) return NextResponse.json({ ok: true }) // bot: fingimos éxito
+
+  const telefono = normalizePhone(body.telefono)
+  if (!telefono) return NextResponse.json({ error: 'Teléfono no válido' }, { status: 400 })
+
+  const { data, error } = await supabaseAdmin
+    .from('agentes')
+    .insert({
+      nombre: body.nombre,
+      dni: body.dni ? body.dni.toUpperCase() : null,
+      telefono,
+      email: body.email,
+      domicilio: body.domicilio || null,
+      zona: body.zona || null,
+      autonomo: body.autonomo,
+      experiencia: body.experiencia || null,
+      referido_por: body.referido_por || null,
+    })
+    .select('id')
+    .single()
+
+  if (error) {
+    if (error.code === '23505') {
+      return NextResponse.json({ error: 'Ese email ya está registrado en el equipo.' }, { status: 409 })
+    }
+    return NextResponse.json({ error: 'No se pudo guardar. Inténtalo de nuevo.' }, { status: 500 })
+  }
+
+  let referente = 'GROUP 360'
+  if (body.referido_por) {
+    const { data: r } = await supabaseAdmin.from('agentes').select('nombre').eq('id', body.referido_por).single()
+    if (r?.nombre) referente = r.nombre
+  }
+  await sendTelegramNotification(
+    `🤝 <b>Nueva alta en el equipo</b><br>${body.nombre} · +${telefono}<br>Le trajo: ${referente}<br>Autónomo: ${body.autonomo ? 'sí' : 'no'}<br>Apruébalo en /admin/equipo`
+      .replace(/<br>/g, '\n'),
+  )
+
+  return NextResponse.json({ ok: true, id: data.id })
+}
