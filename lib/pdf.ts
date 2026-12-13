@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════
 import { PDFDocument, StandardFonts, rgb, PDFFont, PDFPage } from 'pdf-lib'
 import { getContractType, renderPlantilla } from './contracts'
-import { config, direccionCompleta } from './config'
+import { config, direccionCompleta, domicilioEmpresa } from './config'
 
 // Paleta GROUP 360
 const ESMERALDA = rgb(0x1f / 255, 0xa6 / 255, 0x7a / 255) // #1FA67A
@@ -78,7 +78,7 @@ export async function generateContractPdf({ tipo, datos }: GenerateContractInput
 
   const drawFooter = (p: PDFPage) => {
     p.drawRectangle({ x: 0, y: 0, width: A4.w, height: 28, color: NEGRO })
-    const foot = `${config.empresa.nombreCompleto} · NIF ${config.empresa.nif} · ${direccionCompleta()}`
+    const foot = `${config.empresa.nombreCompleto} · NIF ${config.empresa.nif} · ${domicilioEmpresa()}`
     p.drawText(foot, { x: MARGIN, y: 10, size: 7, font: fontRegular, color: rgb(0.7, 0.7, 0.7) })
   }
 

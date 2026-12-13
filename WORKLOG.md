@@ -128,3 +128,7 @@
 - Portal del agente: "Leer el contrato" + "Firmar contrato" (confirma nombre/DNI/domicilio, firma con el dedo, 2 casillas). Tabla agente_contratos (db/sql_firma_contratos.sql) con datos congelados, SHA-256 del texto, IP, dispositivo y fecha.
 - /admin/equipo: estado por agente (Sin firmar / Firmar por GROUP 360 / Firmado ✓), contrafirma con firma dibujada, descarga del firmado, anular firma. Al contrafirmar: paso "contrato" de la formación marcado + WhatsApp al agente.
 - PDF firmado = contrato + página "Firmas y evidencias" (firma electrónica simple eIDAS, integridad verificada).
+
+## 13-dic-2026 — Nueva dirección de la empresa
+- Carrer de la Costa Brava, 20, Reus (Tarragona): config.contacto.direccion + domicilioEmpresa(). Cambiada en el Acuerdo Agente 360 y el contrato PSI (domicilio social), pie de todos los PDF, footer, contacto de la home, privacidad y datos estructurados (streetAddress).
+- El bot sigue diciendo que no hay oficina física (lib/botPrompt.ts): pendiente que Moisés confirme si se atiende al público allí.
