@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase'
-import { codigoValido } from '@/lib/equipoServer'
+import { codigoValido, cookiePortal, tokenPortal, whatsappBienvenida } from '@/lib/equipoServer'
+import type { Agente } from '@/lib/equipo'
 import { normalizePhone, sendTelegramNotification } from '@/lib/notifications'
 
 // Alta pública de agentes desde el enlace de invitación (/equipo/unete?c=…).
@@ -9,7 +10,8 @@ import { normalizePhone, sendTelegramNotification } from '@/lib/notifications'
 
 // GET — lista de agentes del equipo para elegir "quién te trajo"
 export async function GET(req: NextRequest) {
-  if (!codigoValido(new URL(req.url).searchParams.get('c'))) {
+  const params = new URL(req.url).searchParams
+  if (!codigoValido(params.get('c'))) {
     return NextResponse.json({ error: 'Enlace no válido' }, { status: 403 })
   }
   const { data, error } = await supabaseAdmin
@@ -18,7 +20,14 @@ export async function GET(req: NextRequest) {
     .in('estado', ['formacion', 'activo'])
     .order('nombre')
   if (error) return NextResponse.json({ error: 'No disponible' }, { status: 500 })
-  return NextResponse.json(data || [])
+  const lista: { id: string; nombre: string }[] = data || []
+  // ?r=<id>: enlace personal de un agente para traer a otros (aunque aún esté pendiente)
+  const r = params.get('r')
+  if (r && /^[0-9a-f-]{36}$/i.test(r) && !lista.some(a => a.id === r)) {
+    const { data: inv } = await supabaseAdmin.from('agentes').select('id, nombre, estado').eq('id', r).single()
+    if (inv && inv.estado !== 'baja') lista.push({ id: inv.id, nombre: inv.nombre })
+  }
+  return NextResponse.json(lista)
 }
 
 const Alta = z.object({
@@ -62,7 +71,7 @@ export async function POST(req: NextRequest) {
       experiencia: body.experiencia || null,
       referido_por: body.referido_por || null,
     })
-    .select('id')
+    .select('*')
     .single()
 
   if (error) {
@@ -82,5 +91,11 @@ export async function POST(req: NextRequest) {
       .replace(/<br>/g, '\n'),
   )
 
-  return NextResponse.json({ ok: true, id: data.id })
+  // Bienvenida por WhatsApp con el botón a su portal (y audio de Nicol si lo pide)
+  await whatsappBienvenida(data as Agente).catch(() => false)
+
+  // Queda dentro de su portal en este mismo móvil
+  const res = NextResponse.json({ ok: true, id: data.id })
+  res.cookies.set(cookiePortal(tokenPortal(data as Agente)))
+  return res
 }

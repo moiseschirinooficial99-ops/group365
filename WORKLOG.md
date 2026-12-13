@@ -109,3 +109,22 @@
 - `/admin/equipo`: copiar enlace, contadores por estado, aprobar (pendiente → formación → activo → baja), notas, vista "quién trajo a quién" y botón que genera el Acuerdo Agente 360 con los datos del agente.
 - SQL: db/sql_equipo.sql. Rama basada en PR #22 (contrato).
 - Llamadas WhatsApp→Nicol: rotas en el lado de ElevenLabs, ticket abierto. Twilio no vende números ES a esta cuenta; saldo (~20 €) se gasta en salientes de campañas; luego Telnyx + desvío del 611.
+
+## 13-dic-2026 (noche) — Portal del agente + tareas/avisos/reuniones + audio Nicol
+- Portal `/equipo/portal`: bienvenida, avisos, reuniones (Meet + añadir a Google Calendar), tareas con resultado, objetivos del mes, clientes que sube el agente (→ leads source `agente_360` + Telegram), formación (9 pasos), contrato en PDF, enlace personal de referido, misión/visión/valores y dirección (José Luis — eXp; Moisés — MACD Studios).
+- Acceso: enlace firmado `/equipo/entrar/<token>` (HMAC con EQUIPO_PORTAL_SECRET o ADMIN_SECRET), cookie 120 días; "Renovar enlace" lo invalida.
+- `/admin/equipo` → pestaña "Tareas, avisos y reuniones" (envía José Luis o Moisés, a uno, varios o todo el equipo, con WhatsApp). Ficha: mentor, objetivos, enlace del portal.
+- WhatsApp: plantillas `g360_bienvenida_agente` (botón URL + "Escuchar bienvenida" → audio Nicol) y `g360_aviso_equipo`. Sin plantilla aprobada cae a texto libre (solo ventana 24 h).
+- Audio Nicol (ElevenLabs TTS con la voz del agente Nicol) también en las respuestas del bot a clientes. Apagar: NICOL_AUDIO_CLIENTES=0.
+- SQL: db/sql_portal_agentes.sql.
+
+## 13-dic-2026 (noche) — Bot del 611 sin mezclar públicos + voz más natural
+- Si escribe un agente del equipo (tabla agentes, no baja): Nicol en modo equipo (lib/teamPrompt.ts) con sus tareas, reuniones, formación y portal; sin leads, sin alertas de comprador/vendedor, sin llamadas; aviso "👥 Equipo" a Telegram.
+- Quien pide trabajar con nosotros: no es lead (ni alerta de vendedor/caliente/anuncio); el bot le da el enlace de alta; aviso "🤝 Quiere unirse" a Telegram.
+- Prompt de clientes: regla de separación comprador / vendedor / inversor / alquiler y nunca hablar del equipo interno.
+- Notas de voz: guion hablado por IA antes de grabar (sin leer enlaces, cifras dichas), voice_settings más expresivos; modelo cambiable con ELEVENLABS_TTS_MODEL.
+
+## 13-dic-2026 (noche) — Firma electrónica del Acuerdo Agente 360
+- Portal del agente: "Leer el contrato" + "Firmar contrato" (confirma nombre/DNI/domicilio, firma con el dedo, 2 casillas). Tabla agente_contratos (db/sql_firma_contratos.sql) con datos congelados, SHA-256 del texto, IP, dispositivo y fecha.
+- /admin/equipo: estado por agente (Sin firmar / Firmar por GROUP 360 / Firmado ✓), contrafirma con firma dibujada, descarga del firmado, anular firma. Al contrafirmar: paso "contrato" de la formación marcado + WhatsApp al agente.
+- PDF firmado = contrato + página "Firmas y evidencias" (firma electrónica simple eIDAS, integridad verificada).

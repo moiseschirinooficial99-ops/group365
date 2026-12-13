@@ -9,6 +9,10 @@ import { safeEqual } from '@/lib/adminAuth'
 import { fichaHablada, lanzarLlamada, pideLlamada, resumenChat } from '@/lib/voz'
 import { marcarLlamadaCampana, opcionesLlamadaCampana, respuestaWhatsAppCampana } from '@/lib/campanas'
 import { rateLimited } from '@/lib/leadInput'
+import { audioClientesActivo, enviarAudioNicol, guionHablado, textoBienvenidaNicol, textoHablado } from '@/lib/nicolAudio'
+import { enlacePortal, PAYLOAD_AUDIO_BIENVENIDA } from '@/lib/equipoServer'
+import { buildTeamPrompt, QUIERE_UNIRSE } from '@/lib/teamPrompt'
+import type { Agente, Reunion, Tarea } from '@/lib/equipo'
 
 
 async function getWAToken(): Promise<string | null> {
@@ -253,6 +257,16 @@ export async function POST(req: NextRequest) {
 
     const msg = rawBody.entry?.[0]?.changes?.[0]?.value?.messages?.[0]
 
+    // ── Agente del Equipo 360 pulsa "Escuchar bienvenida" en su plantilla ──
+    if (msg?.type === 'button' && msg.button?.payload === PAYLOAD_AUDIO_BIENVENIDA) {
+      const tel = String(msg.from || '')
+      const { data: ag } = await supabaseAdmin.from('agentes').select('nombre').eq('telefono', tel).limit(1)
+      const nombre = String(ag?.[0]?.nombre || '').split(/\s+/)[0]
+      const ok = await enviarAudioNicol(tel, textoBienvenidaNicol(nombre || 'compañero'))
+      if (!ok) console.log('WA: no se pudo enviar el audio de bienvenida de Nicol')
+      return NextResponse.json({ ok: true })
+    }
+
     // Texto, o el botón pulsado en una plantilla («Sí, llámame», «Mejor por aquí»…).
     const entrante = msg?.type === 'text' ? msg.text?.body
       : msg?.type === 'button' ? msg.button?.text
@@ -298,6 +312,50 @@ export async function POST(req: NextRequest) {
     })
     if (insertErr) console.error('WA: save inbound failed:', insertErr.message)
 
+    // ── AGENTE DEL EQUIPO 360 → Nicol en modo interno (nunca como cliente) ──
+    // No crea leads, no lanza alertas de comprador/vendedor/inversor ni llamadas.
+    const { data: agRows } = await supabaseAdmin.from('agentes').select('*')
+      .eq('telefono', from.replace(/\D/g, '')).neq('estado', 'baja').limit(1)
+    const agenteEquipo = agRows?.[0] as Agente | undefined
+    if (agenteEquipo) {
+      const [{ data: tareasAg }, { data: reunionesAg }, { data: histAg }] = await Promise.all([
+        supabaseAdmin.from('agente_tareas').select('*').eq('agente_id', agenteEquipo.id).eq('estado', 'pendiente')
+          .order('fecha_limite', { ascending: true, nullsFirst: false }).limit(8),
+        supabaseAdmin.from('equipo_reuniones').select('*').gte('fecha', new Date().toISOString())
+          .or(`agente_ids.is.null,agente_ids.cs.{${agenteEquipo.id}}`).order('fecha').limit(3),
+        supabaseAdmin.from('wa_conversations').select('message, direction').eq('phone', from)
+          .order('created_at', { ascending: false }).limit(8),
+      ])
+      const mensajesEquipo: Array<{ role: string; content: string }> = [{
+        role: 'system',
+        content: buildTeamPrompt({
+          agente: agenteEquipo, tareas: (tareasAg || []) as Tarea[], reuniones: (reunionesAg || []) as Reunion[],
+          enlacePortal: enlacePortal(agenteEquipo),
+        }),
+      }]
+      ;(histAg || []).slice().reverse().forEach((m: any) =>
+        mensajesEquipo.push({ role: m.direction === 'inbound' ? 'user' : 'assistant', content: m.message }))
+
+      let replyEquipo = ''
+      try {
+        replyEquipo = toWhatsAppFormat(await callAnthropic(mensajesEquipo, 'claude-haiku-4-5-20251001', 320))
+      } catch (e: any) {
+        console.error('WA equipo: Anthropic error:', e?.message)
+      }
+      if (!replyEquipo.trim()) {
+        replyEquipo = `Hola ${agenteEquipo.nombre.split(/\s+/)[0]}, te leo. Se lo paso a José Luis y te responde por aquí. Tu portal: ${enlacePortal(agenteEquipo)}`
+      }
+      const envio = await sendWA(from, replyEquipo)
+      await supabaseAdmin.from('wa_conversations').insert({ phone: from, message: replyEquipo, direction: 'outbound' })
+      if (envio.ok && audioClientesActivo()) {
+        if (textoHablado(replyEquipo).length >= 20) {
+          await enviarAudioNicol(from, await guionHablado(replyEquipo, 'equipo')).catch(() => false)
+        }
+      }
+      await sendTelegramNotification(`👥 <b>Equipo · ${agenteEquipo.nombre}</b> escribió al 611:\n💬 "${text.slice(0, 200)}"`).catch(() => {})
+      return NextResponse.json({ ok: true })
+    }
+
     // ¿Responde a un WhatsApp de campaña? (base de datos de publicidad)
     const campResp = await respuestaWhatsAppCampana(from, text).catch((e: any) => { console.error('WA campaña:', e?.message); return null })
     if (campResp?.accion === 'mas_tarde' || campResp?.accion === 'no_interesa') {
@@ -309,8 +367,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
+    // Quiere trabajar con nosotros: no es un cliente (sin alertas de comprador/vendedor)
+    const quiereUnirse = QUIERE_UNIRSE.test(text)
+    if (quiereUnirse) {
+      await sendTelegramNotification(`🤝 <b>Quiere unirse al equipo</b> (no es cliente)\n📱 ${from}\n💬 "${text.slice(0, 200)}"`).catch(() => {})
+    }
+
     // Lead que llega desde un anuncio de Meta → al CRM con su campaña
-    if (adRef && isNewContact) {
+    if (adRef && isNewContact && !quiereUnirse) {
       const adLabel = [adRef.headline, adRef.source_id && `anuncio ${adRef.source_id}`].filter(Boolean).join(' · ')
       try {
         const digits = from.replace(/\D/g, '')
@@ -329,7 +393,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Notificación especial para contacto nuevo
-    if (isNewContact) {
+    if (isNewContact && !quiereUnirse) {
       await sendTelegramNotification(
         `🆕 <b>NUEVO CONTACTO WhatsApp</b>\n\n📱 ${from}\n💬 "${text.slice(0, 200)}"\n\n🔗 Ver: https://www.group360iniciativas.com/admin/mensajes`
       )
@@ -585,6 +649,14 @@ ${e.message}`).catch(() => {})
     const sendResult = await sendWA(from, reply)
     console.log('WA SEND result:', sendResult)
 
+    // Nota de voz de Nicol con la misma respuesta (el texto se queda por los enlaces)
+    if (sendResult.ok && audioClientesActivo()) {
+      if (textoHablado(reply).length >= 20) {
+        const okAudio = await enviarAudioNicol(from, await guionHablado(reply, 'cliente')).catch(() => false)
+        if (!okAudio) console.log('WA: no se pudo enviar la nota de voz de Nicol')
+      }
+    }
+
     // Guardar respuesta saliente
     const { error: outErr } = await supabaseAdmin.from('wa_conversations').insert({
       phone: from, message: reply, direction: 'outbound',
@@ -593,7 +665,7 @@ ${e.message}`).catch(() => {})
 
     // Detectar vendedor — máxima prioridad
     const sellerKeywords = ['quiero vender', 'tengo una casa', 'tengo un piso', 'tengo una propiedad', 'mi propiedad', 'cuánto vale', 'valoración', 'tasación', 'vender mi']
-    const isSeller = sellerKeywords.some(k => text.toLowerCase().includes(k))
+    const isSeller = !quiereUnirse && sellerKeywords.some(k => text.toLowerCase().includes(k))
     if (isSeller) {
       await sendTelegramNotification(
         `🏠 <b>VENDEDOR DETECTADO — URGENTE</b>\n\n📱 ${from}\n💬 "${text.slice(0, 200)}"\n\n⚡ <b>Contactar AHORA para captación</b>`
@@ -602,7 +674,7 @@ ${e.message}`).catch(() => {})
 
     // Detectar comprador / inversor caliente
     const hotKeywords = ['compro', 'comprar', 'presupuesto', 'inversión', 'invertir', 'visita', 'me interesa', 'cuánto cuesta', 'precio', 'reserva', 'escritura', 'notaría', 'alquiler turístico', 'rentabilidad', 'npl', 'hipoteca', 'impagada', 'deuda bancaria', 'deudor', 'capital disponible', 'quiero invertir', 'josé luis', 'llamada']
-    const isHot = !isSeller && hotKeywords.some(k => text.toLowerCase().includes(k))
+    const isHot = !isSeller && !quiereUnirse && hotKeywords.some(k => text.toLowerCase().includes(k))
     if (isHot) {
       await sendTelegramNotification(
         `🔥 <b>WhatsApp — lead caliente</b>\n\n📱 ${from}\n💬 "${text.slice(0, 200)}"`
