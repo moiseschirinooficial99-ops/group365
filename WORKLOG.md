@@ -91,3 +91,9 @@
 - WhatsApp: plantillas `g360_bienvenida_agente` (botón URL + "Escuchar bienvenida" → audio Nicol) y `g360_aviso_equipo`. Sin plantilla aprobada cae a texto libre (solo ventana 24 h).
 - Audio Nicol (ElevenLabs TTS con la voz del agente Nicol) también en las respuestas del bot a clientes. Apagar: NICOL_AUDIO_CLIENTES=0.
 - SQL: db/sql_portal_agentes.sql.
+
+## 13-dic-2026 (noche) — Bot del 611 sin mezclar públicos + voz más natural
+- Si escribe un agente del equipo (tabla agentes, no baja): Nicol en modo equipo (lib/teamPrompt.ts) con sus tareas, reuniones, formación y portal; sin leads, sin alertas de comprador/vendedor, sin llamadas; aviso "👥 Equipo" a Telegram.
+- Quien pide trabajar con nosotros: no es lead (ni alerta de vendedor/caliente/anuncio); el bot le da el enlace de alta; aviso "🤝 Quiere unirse" a Telegram.
+- Prompt de clientes: regla de separación comprador / vendedor / inversor / alquiler y nunca hablar del equipo interno.
+- Notas de voz: guion hablado por IA antes de grabar (sin leer enlaces, cifras dichas), voice_settings más expresivos; modelo cambiable con ELEVENLABS_TTS_MODEL.

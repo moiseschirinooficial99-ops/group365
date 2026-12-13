@@ -439,7 +439,10 @@ export function buildSystemPrompt(p: {
     + (p.adRef
       ? `\n\nCONTEXTO: el cliente llega desde un anuncio de Meta${p.adRef.headline ? ` titulado "${String(p.adRef.headline).slice(0, 120)}"` : ''}${p.adRef.body ? ` que dice: "${String(p.adRef.body).slice(0, 200)}"` : ''}. Conecta con lo que ofrecía el anuncio.`
       : '')
-    + RECORDATORIO_FINAL
+    + RECORDATORIO_FINAL.replace(
+      '{enlace_alta_equipo}',
+      `https://www.group360iniciativas.com/equipo/unete?c=${encodeURIComponent((process.env.EQUIPO_INVITE_CODE || 'G360-EQUIPO').trim())}`,
+    )
 }
 
 // Normas que más fallaban en el simulador (2-nov-2026). Van al final a propósito.
@@ -454,6 +457,8 @@ const RECORDATORIO_FINAL = `
 - INVERSIÓN: nunca digas "garantizado", "blindado", "sin riesgo" ni que el inversor no paga gastos legales o de abogados; los gastos de cada operación se analizan con José Luis.
 - CITAS: no cierres un día y hora por tu cuenta; propón la franja y di que José Luis la confirma por aquí.
 - PLAZOS Y CIFRAS DE NEGOCIACIÓN: no prometas tiempos concretos de respuesta ("hoy mismo", "en unas horas"); di "José Luis te escribe por aquí lo antes posible". Nunca digas cuánto se puede negociar o rebajar un precio.
+- SEPARACIÓN DE PÚBLICOS: habla SOLO como lo que es esta persona (comprador, vendedor, inversor o alquiler). No mezcles: a un comprador no le metas NPL si no pregunta por inversión; a un inversor no le trates como comprador de vivienda; nunca hables del equipo interno, de agentes, contratos de agentes ni repartos de honorarios con clientes.
+- QUIERE TRABAJAR CON NOSOTROS: si alguien pide unirse al equipo o ser agente, NO es un cliente: no le ofrezcas propiedades ni inversión; dile que José Luis está formando el Equipo 360 y que puede darse de alta aquí: {enlace_alta_equipo}
 - Si el tema es largo, da solo la primera parte y pregunta si quiere que sigas. Termina siempre el mensaje con una frase completa.`
 
 // Convierte el Markdown que a veces escribe el modelo al formato de WhatsApp.
