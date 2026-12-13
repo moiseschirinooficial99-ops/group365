@@ -91,3 +91,8 @@
 - WhatsApp: plantillas `g360_bienvenida_agente` (botón URL + "Escuchar bienvenida" → audio Nicol) y `g360_aviso_equipo`. Sin plantilla aprobada cae a texto libre (solo ventana 24 h).
 - Audio Nicol (ElevenLabs TTS con la voz del agente Nicol) también en las respuestas del bot a clientes. Apagar: NICOL_AUDIO_CLIENTES=0.
 - SQL: db/sql_portal_agentes.sql.
+
+## 13-dic-2026 (noche) — Firma electrónica del Acuerdo Agente 360
+- Portal del agente: "Leer el contrato" + "Firmar contrato" (confirma nombre/DNI/domicilio, firma con el dedo, 2 casillas). Tabla agente_contratos (db/sql_firma_contratos.sql) con datos congelados, SHA-256 del texto, IP, dispositivo y fecha.
+- /admin/equipo: estado por agente (Sin firmar / Firmar por GROUP 360 / Firmado ✓), contrafirma con firma dibujada, descarga del firmado, anular firma. Al contrafirmar: paso "contrato" de la formación marcado + WhatsApp al agente.
+- PDF firmado = contrato + página "Firmas y evidencias" (firma electrónica simple eIDAS, integridad verificada).
