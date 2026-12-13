@@ -132,3 +132,8 @@
 ## 13-dic-2026 — Nueva dirección de la empresa
 - Carrer de la Costa Brava, 20, Reus (Tarragona): config.contacto.direccion + domicilioEmpresa(). Cambiada en el Acuerdo Agente 360 y el contrato PSI (domicilio social), pie de todos los PDF, footer, contacto de la home, privacidad y datos estructurados (streetAddress).
 - El bot sigue diciendo que no hay oficina física (lib/botPrompt.ts): pendiente que Moisés confirme si se atiende al público allí.
+
+## 14-dic-2026 — Oficina física
+- Hay oficina física en Carrer de la Costa Brava, 20, Reus. Nicol (botPrompt) ya la da, con cita previa coordinada por WhatsApp y sin inventar horarios; el prompt de equipo y el portal del agente ("Nuestra oficina", con enlace a Google Maps) también.
+- Acuerdo Agente 360 en blanco con la nueva dirección en el escritorio (Acuerdo_Agente_360_GROUP360.pdf).
+- Pendiente: el agente de llamadas de ElevenLabs tiene su propio prompt; revisar si dice "100% digital".
