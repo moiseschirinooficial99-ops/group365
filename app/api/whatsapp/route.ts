@@ -7,6 +7,7 @@ import { sendTelegramNotification } from '@/lib/notifications'
 import { config, WA_GRAPH_VERSION } from '@/lib/config'
 import { safeEqual } from '@/lib/adminAuth'
 import { fichaHablada, lanzarLlamada, pideLlamada, resumenChat } from '@/lib/voz'
+import { marcarLlamadaCampana, opcionesLlamadaCampana, respuestaWhatsAppCampana } from '@/lib/campanas'
 import { rateLimited } from '@/lib/leadInput'
 import { audioClientesActivo, enviarAudioNicol, guionHablado, textoBienvenidaNicol, textoHablado } from '@/lib/nicolAudio'
 import { enlacePortal, PAYLOAD_AUDIO_BIENVENIDA } from '@/lib/equipoServer'
@@ -266,13 +267,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true })
     }
 
-    if (!msg || msg.type !== 'text') {
+    // Texto, o el botón pulsado en una plantilla («Sí, llámame», «Mejor por aquí»…).
+    const entrante = msg?.type === 'text' ? msg.text?.body
+      : msg?.type === 'button' ? msg.button?.text
+      : msg?.type === 'interactive' ? (msg.interactive?.button_reply?.title || msg.interactive?.list_reply?.title)
+      : ''
+    if (!msg || !entrante) {
       console.log('WA: skipping — no text message')
       return NextResponse.json({ ok: true })
     }
 
     const from = msg.from
-    const text = (msg.text?.body || '').trim()
+    const text = String(entrante).trim()
     console.log('WA MESSAGE from', from, ':', text)
 
     // Anuncios "clic a WhatsApp" de Meta: el primer mensaje trae `referral`
@@ -347,6 +353,17 @@ export async function POST(req: NextRequest) {
         }
       }
       await sendTelegramNotification(`👥 <b>Equipo · ${agenteEquipo.nombre}</b> escribió al 611:\n💬 "${text.slice(0, 200)}"`).catch(() => {})
+      return NextResponse.json({ ok: true })
+    }
+
+    // ¿Responde a un WhatsApp de campaña? (base de datos de publicidad)
+    const campResp = await respuestaWhatsAppCampana(from, text).catch((e: any) => { console.error('WA campaña:', e?.message); return null })
+    if (campResp?.accion === 'mas_tarde' || campResp?.accion === 'no_interesa') {
+      const respuesta = campResp.accion === 'mas_tarde'
+        ? 'Perfecto 🙂 Te llamo un poco más tarde. Si te va mejor a una hora concreta, dímela y la apunto.'
+        : 'Entendido, gracias por decírnoslo 🙏 Si en algún momento necesitas algo de vivienda, aquí estamos.'
+      await sendWA(from, respuesta)
+      await supabaseAdmin.from('wa_conversations').insert({ phone: from, message: respuesta, direction: 'outbound' })
       return NextResponse.json({ ok: true })
     }
 
@@ -565,20 +582,23 @@ ROI estimado: ${p.estimated_roi || p.roi_percentage ? (p.estimated_roi || p.roi_
       })
     }
 
-    // El cliente pide por WhatsApp que le llamen → Alejandra (voz) le llama ya, sabiendo de qué se ha hablado.
+    // El cliente pide por WhatsApp que le llamen → Nicol (voz) le llama ya, sabiendo de qué se ha hablado.
     if (process.env.ELEVENLABS_AGENT_ID && pideLlamada(text) && !rateLimited(`voz-wa:${from}`, 2, 60 * 60 * 1000)) {
       const digitosWa = from.replace(/\D/g, '')
       // Antes de llamar, se extrae de la conversación el nombre que haya escrito (y se guarda en el lead),
-      // para que Alejandra le salude por su nombre. Si no lo dijo, Alejandra se lo pregunta al empezar.
+      // para que Nicol le salude por su nombre. Si no lo dijo, Nicol se lo pregunta al empezar.
       await syncLeadFromWhatsApp({ phone: from, latestMessage: text, history: history || [] })
       const { data: leadRow } = await supabaseAdmin.from('leads').select('name')
         .ilike('phone', `%${digitosWa.slice(-9)}%`).order('created_at', { ascending: false }).limit(1)
       const nombre = (leadRow?.[0]?.name || '').trim().split(' ')[0]
       const piso = properties[0]
       let aviso = '¡Claro! Te llamo ahora mismo 📞 Ten el móvil a mano.'
+      // Si viene de una campaña: agente y número de campaña, y el resultado vuelve a esa campaña.
+      const camp = campResp?.contacto ? opcionesLlamadaCampana(campResp.contacto) : null
       try {
-        await lanzarLlamada(`+${digitosWa}`, {
-          nombre,  // vacío si no lo sabemos: Alejandra se lo pregunta
+        const r = await lanzarLlamada(`+${digitosWa}`, {
+          ...(camp?.variables || {}),
+          nombre: nombre || (campResp?.contacto?.name || '').trim().split(' ')[0],  // vacío si no lo sabemos: Nicol se lo pregunta
           saludo: nombre ? `Hola ${nombre}` : 'Hola',
           motivo: 'me has pedido por WhatsApp que te llame',
           telefono: `+${digitosWa}`,
@@ -586,8 +606,9 @@ ROI estimado: ${p.estimated_roi || p.roi_percentage ? (p.estimated_roi || p.roi_
           propiedad_id: piso?.id ? String(piso.id) : '',
           propiedad_ficha: piso ? fichaHablada(piso) : 'Sin piso concreto: pregúntale qué busca.',
           resumen_chat: resumenChat(history || [], text),
-        })
-        sendTelegramNotification(`📞 <b>Alejandra está llamando</b> a +${digitosWa} (lo pidió por WhatsApp)`).catch(() => {})
+        }, camp?.opts)
+        if (campResp?.contacto) await marcarLlamadaCampana(campResp.contacto.id, r.conversation_id)
+        sendTelegramNotification(`📞 <b>Nicol está llamando</b> a +${digitosWa} (lo pidió por WhatsApp)`).catch(() => {})
       } catch (e: any) {
         console.error('WA voz:', e.message)
         aviso = 'Ahora mismo no puedo llamarte, pero José Luis te llama en unos minutos 🙏'

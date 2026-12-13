@@ -10,6 +10,10 @@
     {
       "path": "/api/admin/contabilidad/envio-mensual",
       "schedule": "0 8 5 * *"
+    },
+    {
+      "path": "/api/admin/asistente/parte",
+      "schedule": "0 7 * * 1-6"
     }
   ]
 }

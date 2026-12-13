@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
       kind: tipo,
       phone: telefonoE164(String(b.telefono || '')),
       property_id: b.propiedad_id ? String(b.propiedad_id) : null,
-      notes: [b.notas && String(b.notas).slice(0, 300), 'Agendada por Alejandra (voz)'].filter(Boolean).join(' · '),
+      notes: [b.notas && String(b.notas).slice(0, 300), 'Agendada por Nicol (voz)'].filter(Boolean).join(' · '),
       source: 'voz',
     })
     return NextResponse.json({ resultado: `Cita guardada para ${fmtFecha(cita.starts_at)}. Confírmalo en voz alta con el día y la hora.` })

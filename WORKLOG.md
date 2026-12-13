@@ -71,6 +71,32 @@
 - Sin commit ni PR todavía.
 - Llamada desde WhatsApp: antes de llamar se extrae el nombre que el cliente escribió en el chat (y se guarda en el lead); Alejandra le saluda por su nombre. Si no lo dijo, `nombre` va vacío y Alejandra se lo pregunta (regla en el prompt de ElevenLabs).
 
+## 2026-12-12 — Campañas de llamadas + Asistente IA del panel
+- **/admin/campanas**: importar base de datos (CSV) → Alejandra llama desde el 611 251 818 (ELEVENLABS_CAMPANA_PHONE_ID), capta, agenda visita/valoración y deja el resultado en el CRM (lead nuevo o actualizado, seguimientos, Telegram). Reintentos, horario L–V 10–14 / 16–20:30, lista `do_not_call`, modo automático (tanda cada 3 min con la pantalla abierta).
+- **/admin/asistente**: chat Claude (opus-5-5) con herramientas sobre WhatsApp, CRM, agenda, campañas y marketing/vídeos; redacta, crea citas y mueve leads si se le pide; nunca envía mensajes a clientes.
+- Parte diario por Telegram: cron `/api/admin/asistente/parte` L–S 7:00 UTC (necesita CRON_SECRET).
+- `/api/voz/fin` reconoce llamadas de campaña (por conversation_id o contacto_id) y `call_initiation_failure`.
+- Pendiente Moisés: SQL `db/sql_campanas_llamadas.sql`, verificar 611 251 818 en Twilio e importarlo en ElevenLabs, agente «Alejandra captación» y variables. Guía: `docs/CAMPANAS_Y_ASISTENTE.md`.
+- Desktop: acceso «Panel Jose - GROUP 360» (Chrome --app a /admin).
+- 12-dic (tarde): plantillas `g360_primer_contacto`, `g360_tras_llamada`, `g360_llamada_perdida` enviadas a revisión en Meta (WABA de la cartera MACD Studios LLC, número +34 611 25 18 18 conectado, calidad Alta). Campañas con «WhatsApp primero» para bases antiguas; el webhook lee botones de plantilla; «llámame más tarde» ya no lanza llamada inmediata.
+
+### 2026-12-12 (tarde) — Nicol
+- 611 251 818 verificado en Twilio (llamada de voz) e importado en ElevenLabs.
+- Agente "Nicol - GROUP 360" (antes Alejandra captación): guion de captación + inversores + llamadas entrantes, 7 campos de resultado, colgar al final.
+- Herramienta `enviar_whatsapp` (código + ElevenLabs; falta pegar cabecera X-Voz-Secret).
+- Plantillas WhatsApp pasan a g360_nicol_* (hay que darlas de alta en Meta con el nombre Nicol).
+- Plantillas g360_nicol_primer_contacto / tras_llamada / llamada_perdida enviadas a revisión en Meta (Marketing, Spanish).
+- Cabecera X-Voz-Secret puesta en la herramienta enviar_whatsapp (comprobado).
+- Revisión: lanzarLlamada manda siempre todas las variables del guion (zona, notas, resumen_chat, nombre…) con valor neutro para que ElevenLabs no rechace llamadas. Build OK.
+- Pendiente Moisés: variables Vercel (ELEVENLABS_CAMPANA_AGENT_ID/PHONE_ID), SQL campañas en Supabase, merge PR #21. Luego prueba con 2 teléfonos.
+
+## 2026-12-12 (noche) — preparado para arrancar el lunes 14-dic
+- Cuenta WA del 611 conectada en ElevenLabs (canal WhatsApp, solo llamadas, Nicol asignada; mensajería apagada → Alejandro sigue con el chat).
+- Llamadas entrantes WhatsApp bloqueadas por Meta (límite 250, hace falta 2.000) → verificación de empresa enviada en el portafolio 360Group (GRUPO 360 INICIATIVAS SL, Pg. de les Palmeres 16, 43206 Reus). Al aprobarse: activar "Permitir llamadas de voz" en WhatsApp Manager.
+- Vercel prod: añadidas ELEVENLABS_CAMPANA_AGENT_ID, ELEVENLABS_CAMPANA_PHONE_ID, CAMPANA_SIMULTANEAS=3, CRON_SECRET; borrada ELEVENLABS_API_KEy.
+- PR #21 MERGEABLE/CLEAN, checks Vercel OK.
+- LUNES (Moisés): ejecutar db/sql_campanas_llamadas.sql en Supabase (solo crea tablas) + merge PR #21. Luego: comprobar plantillas g360_nicol_* aprobadas, prueba con 2 teléfonos, importar base (CSV nombre;telefono;zona;notas + origen del consentimiento). Límite 250 WhatsApp nuevos/día hasta verificación.
+
 ## 13-dic-2026 — Contrato de agentes (Acuerdo Agente 360)
 - Revisados contrato RE/MAX City (TRADE) + anexos A, B, C de Grupo 360. Faltaban fotos de las págs. 4 y 6 y de las categorías III/IV del Anexo C.
 - Nuevo tipo de contrato `acuerdo_agente` en el panel (/admin contratos), mismo PDF con marca: colaboración mercantil + Programa de Formación y Desarrollo 360 + Fase de Formación de 3 meses para quien aún no es autónomo (alta RETA obligatoria antes de firmar encargos o cobrar; su parte queda reservada) + reparto 25 % eXp / 25 % GROUP 360 / 50 % agente.
