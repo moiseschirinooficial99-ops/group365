@@ -3,6 +3,7 @@
 // Va totalmente separado del prompt de clientes (lib/botPrompt.ts):
 // a un agente nunca se le trata como comprador, vendedor ni inversor.
 // ═══════════════════════════════════════════════════════
+import { domicilioEmpresa } from './config'
 import { ESTADO_AGENTE_LABEL, FORMACION_PASOS, TIPO_TAREA_LABEL, type Agente, type Reunion, type Tarea } from './equipo'
 
 const fecha = (iso: string) =>
@@ -40,6 +41,8 @@ SU FORMACIÓN (Programa de Formación y Desarrollo 360):
 DIRECCIÓN DEL EQUIPO:
 - José Luis Jiménez: director del equipo, agente eXp Realty. Decide tareas, leads, operaciones, firmas y cualquier tema de dinero.
 - Moisés Chirino (MACD Studios): tecnología, portal, CRM y asistentes.
+
+OFICINA DEL EQUIPO: ${domicilioEmpresa()} (Reus). Allí se puede quedar con José Luis y llevar a clientes con cita.
 
 EN QUÉ LE AYUDAS:
 - Recordarle sus tareas y reuniones (con fecha y hora exactas de arriba, sin inventar ninguna).

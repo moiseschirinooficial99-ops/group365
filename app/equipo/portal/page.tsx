@@ -2,10 +2,12 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
+  MapPin,
   Bell, CalendarPlus, Check, CheckCircle2, Circle, Copy, FileText, GraduationCap, Loader2,
   LogOut, Target, UserPlus, Users, Video, ListChecks, Compass,
 } from 'lucide-react'
 import FirmarContrato from '@/components/equipo/FirmarContrato'
+import { domicilioEmpresa } from '@/lib/config'
 import {
   ESTADO_AGENTE_LABEL, FORMACION_PASOS, NOSOTROS, TIPO_TAREA_LABEL,
   type Aviso, type ClienteAgente, type EstadoAgente, type Reunion, type Tarea,
@@ -333,6 +335,11 @@ function Portal() {
             </div>
           ))}
         </div>
+        <p className="text-xs uppercase tracking-wider text-white/30 mt-6 mb-2">Nuestra oficina</p>
+        <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(domicilioEmpresa())}`} target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#0F1419] border border-white/5 px-4 py-3 text-white text-sm hover:border-[#C9A84C]/40">
+          <MapPin size={16} className="text-[#C9A84C]" /> {domicilioEmpresa()}
+        </a>
       </section>
     </div>
   )

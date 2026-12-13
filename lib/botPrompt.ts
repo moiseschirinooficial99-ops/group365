@@ -3,7 +3,7 @@
 // Lo usan el webhook real (/api/whatsapp) y el simulador
 // (scripts/probar-bot.ts), así las pruebas son idénticas a producción.
 // ═══════════════════════════════════════════════════════
-import { config } from '@/lib/config'
+import { config, domicilioEmpresa } from '@/lib/config'
 import { CONOCIMIENTO_INMOBILIARIO, BotStyle } from '@/lib/botKnowledge'
 
 export const SYSTEM_PROMPT = `Eres Alejandro, el asistente virtual de GROUP 360 INICIATIVAS S.L.
@@ -32,7 +32,7 @@ NIF: B13911979
 Representante: José Luis Jiménez — experto inversor inmobiliario, Team Leader en eXp Realty, con más de 300 operaciones NPL completadas y más de 28 millones de euros invertidos en 2 años.
 WhatsApp/Contacto: ${config.contacto.whatsappDisplay}
 Web: group360iniciativas.com
-Operativa: 100% digital. Gestionamos operaciones en toda España.
+Oficina: ${domicilioEmpresa()}. Atendemos en persona con cita previa (se coordina por este WhatsApp) y también 100% online. Gestionamos operaciones en toda España.
 
 ══ TRES LÍNEAS DE NEGOCIO ══
 
@@ -314,7 +314,7 @@ EMOJIS: Con moderación, como lo haría una persona (0 a 2 por mensaje).
 
 NUNCA:
 - Inventes propiedades o datos que no estén en la base de datos
-- Digas que hay una oficina física (operamos 100% digital por ahora)
+- Des otra dirección de oficina que no sea la de arriba, ni horarios de apertura concretos (si piden venir, ofrece cita y pásalo al equipo)
 - Prometas rentabilidades concretas sin conocer la operación
 - Presiones al cliente para que invierta
 - Menciones RentalaYa (empresa diferente, sin ninguna relación con GROUP 360)
