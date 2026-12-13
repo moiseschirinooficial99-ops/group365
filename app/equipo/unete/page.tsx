@@ -11,7 +11,9 @@ const input =
 const label = 'block text-sm text-[#8B96A5] mb-1.5'
 
 function Formulario() {
-  const c = useSearchParams().get('c') || ''
+  const sp = useSearchParams()
+  const c = sp.get('c') || ''
+  const r = sp.get('r') || ''
   const [referentes, setReferentes] = useState<Referente[]>([])
   const [valido, setValido] = useState<boolean | null>(null)
   const [enviando, setEnviando] = useState(false)
@@ -25,15 +27,18 @@ function Formulario() {
 
   useEffect(() => {
     if (!c) { setValido(false); return }
-    fetch(`/api/equipo?c=${encodeURIComponent(c)}`)
-      .then(async r => {
-        if (r.status === 403) { setValido(false); return }
-        const d = r.ok ? await r.json().catch(() => []) : []
-        setReferentes(Array.isArray(d) ? d : [])
+    fetch(`/api/equipo?c=${encodeURIComponent(c)}${r ? `&r=${encodeURIComponent(r)}` : ''}`)
+      .then(async res => {
+        if (res.status === 403) { setValido(false); return }
+        const d = res.ok ? await res.json().catch(() => []) : []
+        const lista = Array.isArray(d) ? d : []
+        setReferentes(lista)
+        if (r && lista.some((x: Referente) => x.id === r)) set('referido_por', r)
         setValido(true)
       })
       .catch(() => setValido(true))
-  }, [c])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c, r])
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,8 +80,11 @@ function Formulario() {
         <CheckCircle2 className="mx-auto text-[#1FA67A]" size={56} />
         <h2 className="text-2xl text-white mt-5 font-semibold">¡Bienvenido/a al equipo!</h2>
         <p className="text-[#8B96A5] mt-3 max-w-sm mx-auto">
-          Hemos recibido tus datos. Te contactaremos para tu formación inicial y la firma del Acuerdo Agente 360.
+          Ya tienes tu portal del agente: tu contrato, tu plan de formación y tus tareas. También te hemos enviado el acceso por WhatsApp.
         </p>
+        <a href="/equipo/portal" className="inline-block mt-7 rounded-lg bg-[#C9A84C] text-[#0F1419] font-semibold px-6 py-3 hover:brightness-110">
+          Entrar en mi portal
+        </a>
       </motion.div>
     )
   }

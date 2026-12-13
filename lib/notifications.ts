@@ -75,16 +75,18 @@ export async function sendWhatsAppTemplate(
   phone: string,
   templateName: string,
   lang = 'es',
-  bodyParams: string[] = []
+  bodyParams: string[] = [],
+  extraComponents: any[] = []  // p. ej. botones con URL dinámica o respuesta rápida
 ): Promise<boolean> {
   const token = process.env.WHATSAPP_TOKEN
   const phoneId = process.env.WHATSAPP_PHONE_ID
   if (!token || !phoneId) return false
   const to = normalizePhone(phone)
   if (!to) return false
-  const components = bodyParams.length
-    ? [{ type: 'body', parameters: bodyParams.map(t => ({ type: 'text', text: t })) }]
-    : []
+  const components = [
+    ...(bodyParams.length ? [{ type: 'body', parameters: bodyParams.map(t => ({ type: 'text', text: t })) }] : []),
+    ...extraComponents,
+  ]
   try {
     const res = await fetch(`https://graph.facebook.com/${WA_GRAPH_VERSION}/${phoneId}/messages`, {
       method: 'POST',

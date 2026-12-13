@@ -8,6 +8,8 @@ import { config, WA_GRAPH_VERSION } from '@/lib/config'
 import { safeEqual } from '@/lib/adminAuth'
 import { fichaHablada, lanzarLlamada, pideLlamada, resumenChat } from '@/lib/voz'
 import { rateLimited } from '@/lib/leadInput'
+import { audioClientesActivo, enviarAudioNicol, textoBienvenidaNicol, textoHablado } from '@/lib/nicolAudio'
+import { PAYLOAD_AUDIO_BIENVENIDA } from '@/lib/equipoServer'
 
 
 async function getWAToken(): Promise<string | null> {
@@ -251,6 +253,16 @@ export async function POST(req: NextRequest) {
     }
 
     const msg = rawBody.entry?.[0]?.changes?.[0]?.value?.messages?.[0]
+
+    // ── Agente del Equipo 360 pulsa "Escuchar bienvenida" en su plantilla ──
+    if (msg?.type === 'button' && msg.button?.payload === PAYLOAD_AUDIO_BIENVENIDA) {
+      const tel = String(msg.from || '')
+      const { data: ag } = await supabaseAdmin.from('agentes').select('nombre').eq('telefono', tel).limit(1)
+      const nombre = String(ag?.[0]?.nombre || '').split(/\s+/)[0]
+      const ok = await enviarAudioNicol(tel, textoBienvenidaNicol(nombre || 'compañero'))
+      if (!ok) console.log('WA: no se pudo enviar el audio de bienvenida de Nicol')
+      return NextResponse.json({ ok: true })
+    }
 
     if (!msg || msg.type !== 'text') {
       console.log('WA: skipping — no text message')
@@ -563,6 +575,15 @@ ${e.message}`).catch(() => {})
     // Enviar respuesta por WhatsApp
     const sendResult = await sendWA(from, reply)
     console.log('WA SEND result:', sendResult)
+
+    // Nota de voz de Nicol con la misma respuesta (el texto se queda por los enlaces)
+    if (sendResult.ok && audioClientesActivo()) {
+      const hablado = textoHablado(reply)
+      if (hablado.length >= 20 && hablado.length <= 700) {
+        const okAudio = await enviarAudioNicol(from, hablado).catch(() => false)
+        if (!okAudio) console.log('WA: no se pudo enviar la nota de voz de Nicol')
+      }
+    }
 
     // Guardar respuesta saliente
     const { error: outErr } = await supabaseAdmin.from('wa_conversations').insert({

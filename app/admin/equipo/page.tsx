@@ -1,8 +1,9 @@
 'use client'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Copy, Check, Download, Loader2, Users, GitBranch, Search } from 'lucide-react'
-import { ESTADOS_AGENTE, ESTADO_AGENTE_LABEL, type Agente, type EstadoAgente } from '@/lib/equipo'
+import { ArrowLeft, Copy, Check, Download, Loader2, Users, GitBranch, Search, Send, Megaphone, Link2 } from 'lucide-react'
+import Comunicar from './Comunicar'
+import { ESTADOS_AGENTE, ESTADO_AGENTE_LABEL, FORMACION_PASOS, OBJETIVOS, OBJETIVOS_POR_DEFECTO, type Agente, type EstadoAgente } from '@/lib/equipo'
 
 const ESTADO_STYLE: Record<EstadoAgente, string> = {
   pendiente: 'text-amber-300 bg-amber-500/10 border-amber-500/30',
@@ -22,7 +23,7 @@ export default function EquipoPage() {
   const [copiado, setCopiado] = useState(false)
   const [abierto, setAbierto] = useState<string | null>(null)
   const [pdf, setPdf] = useState<string | null>(null)
-  const [vista, setVista] = useState<'lista' | 'arbol'>('lista')
+  const [vista, setVista] = useState<'lista' | 'arbol' | 'comunicar'>('lista')
   const [aviso, setAviso] = useState('')
 
   const cargar = useCallback(async () => {
@@ -69,6 +70,25 @@ export default function EquipoPage() {
     const d = await r.json()
     if (!r.ok) { setAviso(d.error || 'No se pudo guardar'); return }
     setAgentes(prev => prev.map(a => (a.id === id ? d : a)))
+  }
+
+  // Enlace personal del portal: copiar, enviar por WhatsApp o renovar
+  const portal = async (a: Agente, accion: 'enlace' | 'enviar' | 'renovar') => {
+    if (accion === 'renovar' && !window.confirm(`¿Invalidar el enlace actual de ${a.nombre}? Tendrás que enviarle el nuevo.`)) return
+    const r = await fetch('/api/admin/equipo', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: a.id, accion }),
+    })
+    const d = await r.json().catch(() => ({}))
+    if (!r.ok) { setAviso(d.error || 'No se pudo'); return }
+    if (accion === 'enviar') {
+      setAviso(d.plantilla ? `✅ WhatsApp de bienvenida enviado a ${a.nombre}.`
+        : `⚠️ La plantilla de bienvenida aún no está aprobada en Meta: se intentó texto normal (solo llega si ${a.nombre} os escribió en las últimas 24 h). Enlace copiado para mandarlo a mano.`)
+      if (!d.plantilla) await navigator.clipboard.writeText(d.enlace).catch(() => {})
+      return
+    }
+    await navigator.clipboard.writeText(d.enlace).catch(() => {})
+    setAviso(`🔗 Enlace del portal de ${a.nombre} copiado${accion === 'renovar' ? ' (el anterior ya no funciona)' : ''}.`)
+    if (accion === 'renovar') cargar()
   }
 
   // Genera el Acuerdo Agente 360 con los datos del agente ya puestos
@@ -125,6 +145,7 @@ export default function EquipoPage() {
               Le trajo: <span className="text-white/80">{ref || 'GROUP 360'}</span>
               {nRef > 0 && <> · Ha traído a <span className="text-[#C9A84C]">{nRef}</span></>}
               {' · '}{a.autonomo ? 'Autónomo' : 'Sin alta de autónomo'}
+              {' · '}Formación {FORMACION_PASOS.filter(p => a.formacion?.[p.id]).length}/{FORMACION_PASOS.length}
             </p>
           </button>
           <span className={`text-xs px-2.5 py-1 rounded-full border ${ESTADO_STYLE[a.estado]}`}>{ESTADO_AGENTE_LABEL[a.estado]}</span>
@@ -167,6 +188,38 @@ export default function EquipoPage() {
               rows={2}
               className="sm:col-span-2 bg-[#0F1419] border border-white/10 rounded-lg px-3 py-2 text-white"
             />
+            <label className="text-[#8B96A5] flex items-center gap-2">
+              Mentor:
+              <input
+                defaultValue={a.mentor || ''}
+                onBlur={e => e.target.value !== (a.mentor || '') && guardar(a.id, { mentor: e.target.value })}
+                placeholder="Nombre del mentor"
+                className="flex-1 bg-[#0F1419] border border-white/10 rounded-lg px-2 py-1 text-white"
+              />
+            </label>
+            <div className="text-[#8B96A5] flex flex-wrap items-center gap-2">
+              Objetivos/mes:
+              {OBJETIVOS.map(o => (
+                <label key={o.id} className="flex items-center gap-1 text-xs">
+                  {o.label}
+                  <input
+                    type="number" min={0} max={999}
+                    defaultValue={a.objetivos?.[o.id] ?? OBJETIVOS_POR_DEFECTO[o.id]}
+                    onBlur={e => {
+                      const objetivos = { ...OBJETIVOS_POR_DEFECTO, ...(a.objetivos || {}), [o.id]: Number(e.target.value) || 0 }
+                      if (objetivos[o.id] !== (a.objetivos?.[o.id] ?? OBJETIVOS_POR_DEFECTO[o.id])) guardar(a.id, { objetivos })
+                    }}
+                    className="w-14 bg-[#0F1419] border border-white/10 rounded px-1.5 py-0.5 text-white"
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="sm:col-span-2 flex flex-wrap gap-2 pt-1">
+              <span className="text-[#8B96A5] flex items-center gap-1"><Link2 size={14} /> Portal del agente:</span>
+              <button onClick={() => portal(a, 'enviar')} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg bg-[#25D366]/15 border border-[#25D366]/40 text-[#25D366]"><Send size={12} /> Enviar por WhatsApp</button>
+              <button onClick={() => portal(a, 'enlace')} className="flex items-center gap-1 text-xs px-2.5 py-1 rounded-lg border border-white/10 text-white"><Copy size={12} /> Copiar enlace</button>
+              <button onClick={() => portal(a, 'renovar')} className="text-xs px-2.5 py-1 rounded-lg border border-white/10 text-[#8B96A5] hover:text-red-300">Renovar enlace</button>
+            </div>
           </div>
         )}
       </div>
@@ -233,12 +286,16 @@ export default function EquipoPage() {
             <button onClick={() => setVista('arbol')} className={`px-3 py-2 flex items-center gap-1.5 ${vista === 'arbol' ? 'bg-white/10 text-white' : 'text-[#8B96A5]'}`}>
               <GitBranch size={14} /> Quién trajo a quién
             </button>
+            <button onClick={() => setVista('comunicar')} className={`px-3 py-2 flex items-center gap-1.5 ${vista === 'comunicar' ? 'bg-[#C9A84C] text-[#0F1419] font-semibold' : 'text-[#C9A84C]'}`}>
+              <Megaphone size={14} /> Tareas, avisos y reuniones
+            </button>
           </div>
         </div>
 
         <section className="mt-4 space-y-3">
           {cargando && <div className="flex justify-center py-16"><Loader2 className="animate-spin text-[#C9A84C]" /></div>}
-          {!cargando && agentes.length === 0 && (
+          {!cargando && vista === 'comunicar' && <Comunicar agentes={agentes} />}
+          {!cargando && agentes.length === 0 && vista !== 'comunicar' && (
             <p className="text-[#8B96A5] text-center py-16">Aún no hay agentes. Comparte el enlace de alta para empezar.</p>
           )}
           {!cargando && vista === 'lista' && lista.map(a => <Fila key={a.id} a={a} />)}
