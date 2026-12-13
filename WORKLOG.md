@@ -76,3 +76,10 @@
 - Nuevo tipo de contrato `acuerdo_agente` en el panel (/admin contratos), mismo PDF con marca: colaboración mercantil + Programa de Formación y Desarrollo 360 + Fase de Formación de 3 meses para quien aún no es autónomo (alta RETA obligatoria antes de firmar encargos o cobrar; su parte queda reservada) + reparto 25 % eXp / 25 % GROUP 360 / 50 % agente.
 - Campos vacíos salen como línea para rellenar a mano (nombre, DNI, fecha...). PDF en blanco en el escritorio para la reunión del lunes 14-dic.
 - Meta: portafolio 360Group VERIFICADO (12-dic), límite WhatsApp 2.000, plantillas g360_nicol_* activas.
+
+## 13-dic-2026 (noche) — Equipo 360 v1
+- Enlace de alta `/equipo/unete?c=CÓDIGO` (código en EQUIPO_INVITE_CODE, por defecto G360-EQUIPO) → tabla `agentes` en estado pendiente + aviso Telegram.
+- "¿Quién te ha traído?" guarda `referido_por` (árbol de referidos, sin ciclos).
+- `/admin/equipo`: copiar enlace, contadores por estado, aprobar (pendiente → formación → activo → baja), notas, vista "quién trajo a quién" y botón que genera el Acuerdo Agente 360 con los datos del agente.
+- SQL: db/sql_equipo.sql. Rama basada en PR #22 (contrato).
+- Llamadas WhatsApp→Nicol: rotas en el lado de ElevenLabs, ticket abierto. Twilio no vende números ES a esta cuenta; saldo (~20 €) se gasta en salientes de campañas; luego Telnyx + desvío del 611.
