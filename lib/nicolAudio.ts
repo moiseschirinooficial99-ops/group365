@@ -28,7 +28,12 @@ async function sintetizar(texto: string): Promise<{ audio: ArrayBuffer; mime: st
     const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voz}?output_format=${formato}`, {
       method: 'POST',
       headers: { 'xi-api-key': key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: texto, model_id: 'eleven_multilingual_v2' }),
+      body: JSON.stringify({
+        text: texto,
+        model_id: process.env.ELEVENLABS_TTS_MODEL || 'eleven_multilingual_v2',
+        // Menos estabilidad + algo de estilo = entonación más humana y menos "locutora"
+        voice_settings: { stability: 0.38, similarity_boost: 0.8, style: 0.35, use_speaker_boost: true },
+      }),
     })
     if (r.ok) return { audio: await r.arrayBuffer(), mime }
   }
@@ -82,4 +87,43 @@ export function textoHablado(texto: string): string {
     .replace(/\n{2,}/g, '. ')
     .replace(/\s+/g, ' ')
     .trim()
+}
+
+// Números y símbolos dichos como los diría una persona
+function normalizarParaVoz(t: string): string {
+  return t
+    .replace(/(\d)\s?€/g, '$1 euros').replace(/€\s?(\d[\d.,]*)/g, '$1 euros')
+    .replace(/(\d)\s?%/g, '$1 por ciento')
+    .replace(/m²|m2\b/g, ' metros cuadrados')
+    .replace(/\bNPL\b/g, 'ene pe ele')
+    .replace(/\bRETA\b/g, 'el reta')
+    .replace(/\bh\b/g, 'horas')
+}
+
+// Convierte la respuesta escrita en lo que diría Nicol en una nota de voz real:
+// frases naturales, sin leer enlaces ni listas, mismo idioma y mismo contenido.
+// Si la IA no responde, se usa la versión limpia del texto.
+export async function guionHablado(textoEscrito: string, contexto: 'cliente' | 'equipo' = 'cliente'): Promise<string> {
+  const base = normalizarParaVoz(textoHablado(textoEscrito))
+  if (!process.env.ANTHROPIC_API_KEY) return base
+  try {
+    const { callAnthropic } = await import('@/app/api/anthropic')
+    const guion = await callAnthropic([
+      {
+        role: 'system',
+        content:
+          `Conviertes un mensaje de WhatsApp en el guion de una NOTA DE VOZ que grabará Nicol, asistente de GROUP 360, hablando con ${contexto === 'equipo' ? 'un agente de su propio equipo (tono de compañera, tuteo)' : 'un cliente (tono cercano y profesional)'}.\n` +
+          '- Mismo idioma y MISMO contenido: no añadas datos, precios, fechas ni promesas nuevas, y no quites ninguno importante.\n' +
+          '- Que suene hablado y natural: frases cortas, alguna conexión natural ("mira", "pues", "vale"), sin sonar a locutora ni exagerar.\n' +
+          '- Nunca leas enlaces, emails ni códigos: di "te lo dejo escrito aquí abajo".\n' +
+          '- Cifras como se dicen: "doscientos mil euros", "a las once".\n' +
+          '- Máximo 70 palabras. Devuelve SOLO el guion, sin comillas ni explicaciones.',
+      },
+      { role: 'user', content: textoEscrito },
+    ], 'claude-haiku-4-5-20251001', 220)
+    const limpio = normalizarParaVoz(textoHablado(String(guion || '')))
+    return limpio.length >= 15 ? limpio : base
+  } catch {
+    return base
+  }
 }
