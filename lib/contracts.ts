@@ -451,6 +451,152 @@ ____________________________               ____________________________
 GROUP 360 INICIATIVAS S.L.                  El Cliente Comprador/Inversor
                                             {{cliente}}`,
   },
+  // ── 7. Acuerdo Agente 360 (colaboración + formación) ──
+  {
+    id: 'acuerdo_agente',
+    nombre: 'Acuerdo Agente 360',
+    descripcion: 'Contrato de colaboración profesional, formación y desarrollo del agente inmobiliario. Reparto 25 % eXp · 25 % GROUP 360 · 50 % agente.',
+    emoji: '🤝',
+    campos: [
+      { key: 'nombre_destinatario', label: 'Nombre completo del agente', tipo: 'text', placeholder: 'Déjalo vacío para rellenar a mano' },
+      { key: 'email_destinatario', label: 'Email del agente', tipo: 'email', placeholder: 'agente@email.com' },
+      { key: 'dni_agente', label: 'DNI / NIE del agente', tipo: 'text' },
+      { key: 'domicilio_agente', label: 'Domicilio del agente', tipo: 'text' },
+      { key: 'telefono_agente', label: 'Teléfono del agente', tipo: 'text' },
+      { key: 'representante', label: 'Firma por GROUP 360 (nombre y cargo)', tipo: 'text', placeholder: 'José Luis Jiménez, administrador' },
+      { key: 'fecha', label: 'Fecha de firma', tipo: 'date' },
+    ],
+    plantilla: `ACUERDO AGENTE 360 — Colaboración, formación y desarrollo profesional
+
+En {{ciudad}}, a {{fecha}}.
+
+REUNIDOS
+
+De una parte, GRUPO 360 INICIATIVAS S.L., con NIF B13911979 y domicilio en Passeig de les Palmeres, 16, 43206 Reus (Tarragona), representada por {{representante}} (en adelante, «GROUP 360»).
+
+Y de otra parte, D./Dña. {{nombre_destinatario}}, mayor de edad, con DNI/NIE {{dni_agente}}, domicilio en {{domicilio_agente}}, teléfono {{telefono_agente}} y correo electrónico {{email_destinatario}} (en adelante, «el AGENTE»).
+
+Situación del AGENTE en el Régimen Especial de Trabajadores Autónomos (RETA) a la firma:
+[   ] Dado/a de alta en RETA. Se adjunta justificante.
+[   ] Aún no dado/a de alta. Se incorpora en Fase de Formación (cláusula cuarta).
+
+Ambas partes se reconocen capacidad legal suficiente para obligarse y
+
+EXPONEN
+
+I. Que GROUP 360 es una organización de intermediación inmobiliaria con sede en Reus que trabaja bajo el respaldo de la red internacional eXp Realty («eXp»), a través de la cual se tramitan y facturan las operaciones, y que dispone de una plataforma propia (web, CRM, captación, asistentes digitales y herramientas de seguimiento) a disposición de sus agentes.
+
+II. Que la filosofía de GROUP 360 es construir un equipo de profesionales formados, acompañados y con un plan de crecimiento real, para que cada agente desarrolle su propio negocio con el soporte de una estructura, una marca y unos procedimientos comunes.
+
+III. Que el AGENTE desea incorporarse a GROUP 360 para desarrollar la intermediación inmobiliaria de forma independiente, organizando libremente su tiempo y sus medios, y beneficiarse del programa de formación y desarrollo de GROUP 360.
+
+IV. Que la relación entre las partes es de naturaleza mercantil y no laboral, y se rige por las siguientes
+
+CLÁUSULAS
+
+PRIMERA. OBJETO
+El presente Acuerdo regula la colaboración del AGENTE con GROUP 360 en la prospección, captación de inmuebles y clientes, intermediación en compraventas y alquileres y seguimiento de operaciones, así como su participación en el Programa de Formación y Desarrollo 360 (cláusula quinta). Todas las operaciones del AGENTE se tramitarán a través de GROUP 360 y de eXp, con los procedimientos, modelos de encargo y estándares de calidad de GROUP 360.
+
+SEGUNDA. NATURALEZA DE LA RELACIÓN
+2.1. El AGENTE presta sus servicios como profesional independiente, por cuenta propia, asumiendo el riesgo y ventura de su actividad. Este Acuerdo no crea relación laboral, sociedad, agencia en exclusiva ni empresa conjunta.
+2.2. El AGENTE organiza libremente su agenda, horario, vacaciones y métodos de trabajo, sin más límites que los procedimientos comunes de calidad y coordinación de GROUP 360 y la normativa aplicable.
+2.3. El AGENTE no percibe retribución fija: su contraprestación depende solo del resultado de las operaciones efectivamente cobradas (cláusula sexta).
+2.4. El AGENTE no podrá obligar a GROUP 360 ni a eXp frente a terceros sin autorización escrita. GROUP 360 no responde de los gastos personales del AGENTE.
+2.5. Este Acuerdo no crea relación contractual directa entre el AGENTE y eXp, salvo la que el AGENTE suscriba con eXp por separado.
+
+TERCERA. DURACIÓN
+El Acuerdo entra en vigor en la fecha de firma y dura un (1) año, prorrogable tácitamente por periodos anuales salvo aviso en contrario con 30 días de antelación. Al final de cada año las partes revisarán juntas los resultados y el plan de desarrollo del AGENTE.
+
+CUARTA. FASE DE FORMACIÓN Y ALTA COMO AUTÓNOMO
+4.1. Fase de Formación. El AGENTE que no esté de alta en el RETA a la firma se incorpora en Fase de Formación, con una duración máxima de tres (3) meses. En esta fase se forma, conoce la plataforma y acompaña a agentes de GROUP 360, sin ejercer de forma habitual ni por cuenta propia la intermediación frente a clientes.
+4.2. Alta obligatoria. El AGENTE deberá darse de alta en el RETA y en Hacienda (modelo 036/037) y entregar el justificante a GROUP 360 antes de: (a) firmar cualquier encargo o documento con clientes; (b) la primera liquidación de honorarios a su favor; o (c) el fin de la Fase de Formación, lo que ocurra primero.
+4.3. Operaciones en Fase de Formación. Si en esta fase el AGENTE participa en una operación que llega a cobrarse, su parte según la cláusula sexta quedará reservada a su favor y se le abonará en cuanto acredite el alta y emita su factura, con un plazo máximo de seis (6) meses desde el cobro.
+4.4. Si al terminar la Fase de Formación el AGENTE no ha acreditado el alta, el Acuerdo se extinguirá automáticamente, sin perjuicio del apartado anterior.
+
+QUINTA. PROGRAMA DE FORMACIÓN Y DESARROLLO 360
+GROUP 360 pone a disposición del AGENTE:
+• Formación inicial: método GROUP 360, captación, valoración, encargos, legislación básica (mediación, protección de datos, prevención del blanqueo de capitales), negociación y cierre.
+• Formación continua: sesiones periódicas de técnica comercial, mercado, herramientas digitales y marketing.
+• Mentor asignado durante los primeros meses, que acompaña en las primeras captaciones, visitas y cierres.
+• Seguimiento: revisión periódica de actividad, objetivos y plan individual de desarrollo, acordados con el propio AGENTE.
+• Plataforma GROUP 360: CRM, web y portal inmobiliario, leads asignados, asistentes digitales de captación y seguimiento, plantillas y materiales de marca.
+• Reuniones de equipo de coordinación (cartera, operaciones en curso, novedades).
+El AGENTE se compromete a completar la formación inicial y a participar en las sesiones de formación y en las reuniones de coordinación, como parte de los estándares de calidad del equipo.
+
+SEXTA. HONORARIOS Y REPARTO
+6.1. Reparto. Los honorarios de intermediación efectivamente cobrados en cada operación en la que intervenga el AGENTE (importe sin IVA, «Honorarios») se reparten así:
+• 25 % para eXp Realty: red, licencia de bróker, cobertura y servicios eXp.
+• 25 % para GROUP 360: estructura, plataforma, formación, marketing, leads y gestión.
+• 50 % para el AGENTE: su trabajo de captación, intermediación y cierre.
+Ejemplo: con 10.000 € de Honorarios cobrados, corresponden 2.500 € a eXp, 2.500 € a GROUP 360 y 5.000 € al AGENTE (más IVA y menos la retención de IRPF que proceda en su factura).
+6.2. Operaciones compartidas. Si interviene otra agencia u otro agente, el reparto se aplica sobre la parte de Honorarios del lado de GROUP 360. Si intervienen varios agentes de GROUP 360, el 50 % se divide entre ellos según lo acordado por escrito antes de la operación o, en su defecto, a partes iguales.
+6.3. Devengo. El AGENTE solo tiene derecho a su parte cuando el cliente haya pagado efectivamente los Honorarios. No existe importe mínimo ni retribución fija.
+6.4. Liquidación. GROUP 360 es el responsable directo del pago al AGENTE y le liquidará su parte en un máximo de treinta (30) días desde que la reciba, previa factura del AGENTE con el IVA y la retención de IRPF que correspondan.
+6.5. Compensación. GROUP 360 podrá descontar de la liquidación las cantidades que el AGENTE tenga pendientes con GROUP 360, comunicadas y justificadas previamente.
+6.6. El AGENTE no cobrará directamente a clientes honorarios, reservas ni arras: se gestionarán siempre por los cauces de GROUP 360 y eXp.
+
+SÉPTIMA. OBLIGACIONES DEL AGENTE
+• Actuar con profesionalidad, honradez y altos estándares éticos, preservando la imagen de GROUP 360 y de eXp.
+• Captar los inmuebles a nombre de GROUP 360 / eXp con los modelos de encargo oficiales, y registrar en la plataforma sus captaciones, clientes, visitas y operaciones, manteniéndolos actualizados.
+• Tramitar a través de GROUP 360, sin demora, todas las operaciones en las que tenga interés directo o indirecto.
+• Compartir sus captaciones con el equipo, salvo indicación contraria expresa del cliente.
+• Informar de inmediato de cualquier queja o incidencia que pueda dar lugar a reclamaciones o litigios.
+• Cumplir la normativa de mediación inmobiliaria (incluido, en su caso, el Registro de Agentes Inmobiliarios de Cataluña), consumo, publicidad, protección de datos y prevención del blanqueo de capitales (Ley 10/2010), siguiendo los procedimientos de identificación de clientes de GROUP 360 y eXp.
+• Aportar sus propios medios (teléfono, ordenador, vehículo) y asumir sus gastos personales: cuota de autónomo, impuestos, desplazamientos, seguro propio y publicidad personal adicional.
+• Estar al corriente con Hacienda y la Seguridad Social y entregar los justificantes cuando se le pidan.
+• No hacer publicidad engañosa ni prácticas de competencia desleal.
+
+OCTAVA. OBLIGACIONES DE GROUP 360
+• Impartir el Programa de Formación y Desarrollo 360 y asignar un mentor.
+• Dar acceso a la plataforma, al CRM, a los materiales de marca y, cuando los haya, a los leads de las campañas de GROUP 360, con criterios de asignación transparentes.
+• Facilitar el uso de la oficina en horario comercial, sala de reuniones, papelería y documentación.
+• Asumir con su 25 % los gastos de estructura: local, suministros, plataforma, web, portales, marketing de marca, seguros de la oficina, asesoría y formación.
+• Gestionar la facturación de las operaciones y liquidar puntualmente al AGENTE.
+• Dar soporte administrativo en las operaciones (documentación, notaría, coordinación).
+
+NOVENA. MARCA E IMAGEN
+GROUP 360 autoriza al AGENTE, mientras dure el Acuerdo, a usar la marca GROUP 360 (y, en lo permitido, la de eXp) solo para su actividad en el equipo y conforme al manual de marca. La autorización es personal, no exclusiva e intransferible. El AGENTE no registrará dominios, perfiles ni nombres comerciales que incluyan o se confundan con estas marcas sin autorización escrita; los perfiles autorizados se transferirán o eliminarán al terminar el Acuerdo.
+
+DÉCIMA. CONFIDENCIALIDAD Y PROTECCIÓN DE DATOS
+El AGENTE guardará secreto sobre clientes, inmuebles, precios, procedimientos, bases de datos y plataforma de GROUP 360, durante el Acuerdo y después. Los datos de clientes y leads son responsabilidad de GROUP 360; el AGENTE los tratará como encargado del tratamiento (art. 28 RGPD), solo para gestionar las operaciones, sin cederlos ni usarlos para fines propios, guardándolos en la plataforma o medios autorizados y avisando en menos de 24 horas de cualquier pérdida o acceso indebido. GROUP 360 tratará los datos del AGENTE para gestionar este Acuerdo y podrá comunicarlos a eXp en lo necesario para las operaciones.
+
+UNDÉCIMA. NO COMPETENCIA, SEGURO Y PREVENCIÓN DE RIESGOS
+11.1. Durante la vigencia del Acuerdo el AGENTE podrá tener otras actividades, pero no ejercerá la intermediación inmobiliaria para otra agencia o red competidora, ni por su cuenta al margen de GROUP 360, sin autorización escrita.
+11.2. Una vez de alta como autónomo, el AGENTE contará con seguro de responsabilidad civil profesional propio o se adherirá a la póliza colectiva que, en su caso, ofrezca GROUP 360.
+11.3. Ambas partes cumplirán la normativa de prevención de riesgos laborales y el deber de coordinación del artículo 24 de la Ley 31/1995 cuando el AGENTE trabaje en la oficina.
+
+DUODÉCIMA. TERMINACIÓN
+12.1. Cualquiera de las partes podrá terminar el Acuerdo en cualquier momento con un preaviso escrito de 30 días.
+12.2. GROUP 360 podrá resolverlo de inmediato por incumplimiento grave del AGENTE: cobrar directamente a clientes, desviar operaciones, incumplir la confidencialidad, dañar la imagen de la marca o no acreditar el alta en el RETA en plazo.
+12.3. Cualquiera de las partes podrá resolverlo si, pasados seis (6) meses desde el fin de la Fase de Formación, no se ha producido ninguna operación.
+12.4. Operaciones en curso. Tras la terminación, el AGENTE conserva su 50 % sobre las operaciones con arras o contrato firmados antes de esa fecha, cuando se cobren. Las captaciones sin operación cerrada quedan en GROUP 360, que podrá reasignarlas.
+12.5. Al terminar, el AGENTE devolverá documentación, accesos, materiales y datos, dejará de usar las marcas y no se presentará como miembro del equipo.
+
+DECIMOTERCERA. LEY Y JURISDICCIÓN
+Este Acuerdo se rige por la legislación española. Las partes, con renuncia a cualquier otro fuero, se someten a los Juzgados y Tribunales de Reus.
+
+DOCUMENTACIÓN QUE ENTREGA EL AGENTE
+[   ] Copia DNI/NIE   [   ] Alta en RETA y Hacienda   [   ] Certificado de estar al corriente (AEAT y Seguridad Social)
+[   ] Seguro de RC (cuando proceda)   [   ] IBAN para liquidaciones: ES__ ____ ____ ____ ____ ____
+
+Y en prueba de conformidad, las partes firman el presente Acuerdo por duplicado en {{ciudad}}, a {{fecha}}.
+
+
+POR GRUPO 360 INICIATIVAS S.L.
+
+
+Firma: ______________________________
+Nombre: {{representante}}
+Fecha: {{fecha}}
+
+
+EL AGENTE
+
+
+Firma: ______________________________
+Nombre: {{nombre_destinatario}}
+Fecha: {{fecha}}`,
+  },
 ]
 
 export const getContractType = (id: string): ContratoTipoDef | undefined =>

@@ -99,7 +99,7 @@ export async function generateContractPdf({ tipo, datos }: GenerateContractInput
     const raw = rawLines[i]
     // Detecta encabezados de cláusula / títulos para resaltar
     const isTitle = i === 0
-    const isHeading = /^(REUNIDOS|EXPONEN|EXPONEN:|ACUERDAN|CLÁUSULAS|DE UNA PARTE|Y DE OTRA PARTE|MANDATOS DE INVERSIÓN|SERVICIOS INCLUIDOS|PRIMER[OA]\.|SEGUND[OA]\.|TERCER[OA]\.|CUART[OA]\.|QUINT[OA]\.|SEXT[OA]\.|SÉPTIM[OA]\.|OCTAV[OA]\.|NOVEN[OA]\.|DÉCIM[OA]\.)/.test(raw.trim())
+    const isHeading = /^(REUNIDOS|EXPONEN|EXPONEN:|ACUERDAN|CLÁUSULAS|DE UNA PARTE|Y DE OTRA PARTE|MANDATOS DE INVERSIÓN|SERVICIOS INCLUIDOS|PRIMER[OA]\.|SEGUND[OA]\.|TERCER[OA]\.|CUART[OA]\.|QUINT[OA]\.|SEXT[OA]\.|SÉPTIM[OA]\.|OCTAV[OA]\.|NOVEN[OA]\.|DÉCIM[OA]\.|UNDÉCIM[OA]\.|DUODÉCIM[OA]\.|DECIMOTERCER[OA]\.|DOCUMENTACIÓN QUE ENTREGA|POR GRUPO 360 INICIATIVAS|EL AGENTE$)/.test(raw.trim())
     const font = isTitle || isHeading ? fontBold : fontRegular
     const size = isTitle ? 15 : bodySize
     const color = isTitle ? NEGRO : isHeading ? ESMERALDA : rgb(0.12, 0.12, 0.12)

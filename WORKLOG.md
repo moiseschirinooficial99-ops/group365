@@ -70,3 +70,9 @@
 - Pendiente de Moisés: ejecutar `db/sql_contabilidad_extractos.sql` (tras volcado) y poner en Vercel `GESTORA_EMAIL`, `RESEND_API_KEY`, `EMAIL_FROM` (dominio verificado) y `CRON_SECRET`.
 - Sin commit ni PR todavía.
 - Llamada desde WhatsApp: antes de llamar se extrae el nombre que el cliente escribió en el chat (y se guarda en el lead); Alejandra le saluda por su nombre. Si no lo dijo, `nombre` va vacío y Alejandra se lo pregunta (regla en el prompt de ElevenLabs).
+
+## 13-dic-2026 — Contrato de agentes (Acuerdo Agente 360)
+- Revisados contrato RE/MAX City (TRADE) + anexos A, B, C de Grupo 360. Faltaban fotos de las págs. 4 y 6 y de las categorías III/IV del Anexo C.
+- Nuevo tipo de contrato `acuerdo_agente` en el panel (/admin contratos), mismo PDF con marca: colaboración mercantil + Programa de Formación y Desarrollo 360 + Fase de Formación de 3 meses para quien aún no es autónomo (alta RETA obligatoria antes de firmar encargos o cobrar; su parte queda reservada) + reparto 25 % eXp / 25 % GROUP 360 / 50 % agente.
+- Campos vacíos salen como línea para rellenar a mano (nombre, DNI, fecha...). PDF en blanco en el escritorio para la reunión del lunes 14-dic.
+- Meta: portafolio 360Group VERIFICADO (12-dic), límite WhatsApp 2.000, plantillas g360_nicol_* activas.
