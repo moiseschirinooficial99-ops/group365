@@ -47,7 +47,7 @@ export async function generateContractPdf({ tipo, datos }: GenerateContractInput
 
   // Datos por defecto (localidad de la empresa si el admin no la rellena).
   // Solo localidad y provincia — sin calle ni número.
-  const datosFull = { ciudad: direccionCompleta(), ...datos }
+  const datosFull = { ciudad: direccionCompleta(), domicilio_empresa: domicilioEmpresa(), ...datos }
   const cuerpo = renderPlantilla(datos.plantilla || def.plantilla, datosFull)
 
   const pdf = await PDFDocument.create()

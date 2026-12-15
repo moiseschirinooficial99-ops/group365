@@ -21,6 +21,7 @@ export const config = {
     whatsapp: '34611251818',
     whatsappDisplay: '+34 611 25 18 18',
     direccion: 'Carrer de la Costa Brava, 20',
+    codigoPostal: '43205',
     ciudad: 'Reus',
     provincia: 'Tarragona',
     pais: 'España',
@@ -176,4 +177,4 @@ export const direccionCompleta = () =>
 
 // Domicilio de la empresa con calle (contratos, pie de los PDF y web)
 export const domicilioEmpresa = () =>
-  `${config.contacto.direccion}, ${config.contacto.ciudad} (${config.contacto.provincia})`
+  `${config.contacto.direccion}, ${config.contacto.codigoPostal} ${config.contacto.ciudad} (${config.contacto.provincia})`

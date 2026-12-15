@@ -83,6 +83,7 @@ const jsonLd = {
   address: {
     '@type': 'PostalAddress',
     streetAddress: config.contacto.direccion,
+    postalCode: config.contacto.codigoPostal,
     addressLocality: config.contacto.ciudad,
     addressRegion: config.contacto.provincia,
     addressCountry: 'ES',

@@ -137,3 +137,15 @@
 - Hay oficina física en Carrer de la Costa Brava, 20, Reus. Nicol (botPrompt) ya la da, con cita previa coordinada por WhatsApp y sin inventar horarios; el prompt de equipo y el portal del agente ("Nuestra oficina", con enlace a Google Maps) también.
 - Acuerdo Agente 360 en blanco con la nueva dirección en el escritorio (Acuerdo_Agente_360_GROUP360.pdf).
 - Pendiente: el agente de llamadas de ElevenLabs tiene su propio prompt; revisar si dice "100% digital".
+
+## 15-dic-2026 — Llamadas WhatsApp al 611: diagnóstico en Meta
+- `scripts/diagnostico-llamadas.sh` (solo lectura; lee el token del portapapeles). Resultado: 611 en CLOUD_API y conectado, llamadas ENABLED, sin desvío de webhook, en Group360 solo está suscrita nuestra app.
+- Visto en Meta Business: el 611 está vinculado a la cuenta "360Group - ElevenLabs" (1159230163756076), con ElevenLabs de socio con control total. "Enrutamiento de conversaciones" vacío.
+- Queda por comprobar en ElevenLabs: si su app está suscrita a `calls` y a esa cuenta. Respuesta a Farhan redactada, la envía Moisés.
+- Token permanente creado con el usuario del sistema `whatsappbotapi`. Pendiente: ponerlo en Vercel (WHATSAPP_TOKEN), probar el bot y quitar el cron refresh-wa-token.
+- Enviada la respuesta a Farhan (soporte ElevenLabs) desde el gmail de Moisés; a la espera.
+- `WHATSAPP_TOKEN` de Vercel Production es del 16-sep: si el bot sigue contestando, ya es de larga duración y no hace falta cambiarlo.
+- Código postal de la oficina (43205) en config, web, datos estructurados, privacidad, PDF, contratos y, a través de `domicilioEmpresa()`, en el bot y el portal.
+- `acuerdo_agente` guarda el domicilio en los datos congelados; los firmados antes conservan su texto y su huella (probado).
+- ElevenLabs: Nicol usaba variables propias que nadie rellena en llamadas entrantes. Creado el agente "Nicol entrantes - GROUP 360" (agent_7701m9x7t1edebsr57z2tm9h6gxb).
+- Pendiente: pegar el guion de `docs/NICOL_ENTRANTES.md` en ese agente, publicarlo, asignarlo al WhatsApp del 611 y hacer una llamada de prueba.
