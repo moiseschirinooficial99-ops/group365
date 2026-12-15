@@ -88,7 +88,10 @@ export default function Footer() {
             </li>
             <li className="flex items-start gap-2">
               <span className="text-[#1B7F6F] text-xs font-semibold shrink-0 pt-0.5">ES</span>
-              <span>{config.contacto.direccion}, {config.contacto.codigoPostal} {config.contacto.ciudad} ({config.contacto.provincia})</span>
+              <span>
+                {config.contacto.direccion}, {config.contacto.codigoPostal} {config.contacto.ciudad} ({config.contacto.provincia})
+                <span className="block text-xs mt-1">{config.contacto.horarioOficina}. Con cita previa.</span>
+              </span>
             </li>
           </ul>
 
