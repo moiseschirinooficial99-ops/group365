@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { supabaseAdmin } from '@/lib/supabase'
 import { codigoValido, cookiePortal, tokenPortal, whatsappBienvenida } from '@/lib/equipoServer'
+import { CLAVE_MAX, CLAVE_MIN, guardarClave } from '@/lib/claveAgente'
 import type { Agente } from '@/lib/equipo'
 import { normalizePhone, sendTelegramNotification } from '@/lib/notifications'
 
@@ -36,6 +37,7 @@ const Alta = z.object({
   dni: z.string().trim().max(20).optional().default(''),
   telefono: z.string().trim().min(9).max(20),
   email: z.string().trim().toLowerCase().email().max(160),
+  clave: z.string().min(CLAVE_MIN).max(CLAVE_MAX),
   domicilio: z.string().trim().max(200).optional().default(''),
   zona: z.string().trim().max(80).optional().default(''),
   autonomo: z.boolean().default(false),
@@ -50,7 +52,7 @@ export async function POST(req: NextRequest) {
   try {
     body = Alta.parse(await req.json())
   } catch {
-    return NextResponse.json({ error: 'Revisa los datos: nombre, teléfono y email son obligatorios.' }, { status: 400 })
+    return NextResponse.json({ error: 'Revisa los datos: nombre, teléfono, email y una contraseña de 8 caracteres o más.' }, { status: 400 })
   }
   if (!codigoValido(body.c)) return NextResponse.json({ error: 'Enlace no válido' }, { status: 403 })
   if (body.web) return NextResponse.json({ ok: true }) // bot: fingimos éxito
@@ -80,6 +82,9 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ error: 'No se pudo guardar. Inténtalo de nuevo.' }, { status: 500 })
   }
+
+  // Si fallara, el alta sigue adelante: el portal le pedirá crear la contraseña
+  await guardarClave(data.id, body.clave).catch(() => false)
 
   let referente = 'GROUP 360'
   if (body.referido_por) {

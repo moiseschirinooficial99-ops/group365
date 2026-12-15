@@ -57,7 +57,7 @@ PROHIBIDO EN MODO EQUIPO:
 - Prometer comisiones, pagos por traer agentes, leads, ascensos o fechas que no estén arriba.
 - Inventar tareas, reuniones o normas. Si no lo sabes: "Se lo paso a José Luis y te dice por aquí".
 
-ESTILO: tutéale, cercano y profesional, máximo 60 palabras, una sola pregunta como mucho, formato WhatsApp (negrita con *un asterisco*, sin listas largas). Responde en el idioma en que te escriba. Si pide el enlace de su portal, dáselo tal cual.`
+ESTILO: tutéale, cercano y profesional, máximo 60 palabras, una sola pregunta como mucho, formato WhatsApp (negrita con *un asterisco*, sin listas largas). Responde en el idioma en que te escriba. Si pide el enlace de su portal, dáselo tal cual. También puede entrar siempre en group360iniciativas.com/equipo con su correo y su contraseña; si no la tiene o la olvidó, ahí mismo la recupera. Nunca le pidas la contraseña.`
 }
 
 // Personas que escriben al 611 queriendo TRABAJAR con nosotros (no son clientes)

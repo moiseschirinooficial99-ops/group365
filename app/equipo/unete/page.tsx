@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { motion } from 'framer-motion'
+import { CampoClave } from '@/components/equipo/AccesoPortal'
 import { CheckCircle2, Loader2, Users } from 'lucide-react'
 
 type Referente = { id: string; nombre: string }
@@ -20,7 +21,7 @@ function Formulario() {
   const [hecho, setHecho] = useState(false)
   const [error, setError] = useState('')
   const [f, setF] = useState({
-    nombre: '', dni: '', telefono: '', email: '', domicilio: '', zona: '',
+    nombre: '', dni: '', telefono: '', email: '', clave: '', domicilio: '', zona: '',
     autonomo: false, experiencia: '', referido_por: '', web: '',
   })
   const set = (k: string, v: any) => setF(p => ({ ...p, [k]: v }))
@@ -44,6 +45,7 @@ function Formulario() {
     e.preventDefault()
     setError('')
     if (!f.nombre || !f.telefono || !f.email) { setError('Nombre, teléfono y email son obligatorios.'); return }
+    if (f.clave.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return }
     setEnviando(true)
     try {
       const r = await fetch('/api/equipo', {
@@ -80,7 +82,7 @@ function Formulario() {
         <CheckCircle2 className="mx-auto text-[#1FA67A]" size={56} />
         <h2 className="text-2xl text-white mt-5 font-semibold">¡Bienvenido/a al equipo!</h2>
         <p className="text-[#8B96A5] mt-3 max-w-sm mx-auto">
-          Ya tienes tu portal del agente: tu contrato, tu plan de formación y tus tareas. También te hemos enviado el acceso por WhatsApp.
+          Ya tienes tu portal del agente: tu contrato, tu plan de formación y tus tareas. Entra cuando quieras en <b className="text-white">group360iniciativas.com/equipo</b> con tu email y tu contraseña.
         </p>
         <a href="/equipo/portal" className="inline-block mt-7 rounded-lg bg-[#C9A84C] text-[#0F1419] font-semibold px-6 py-3 hover:brightness-110">
           Entrar en mi portal
@@ -104,6 +106,11 @@ function Formulario() {
           <label className={label}>Email *</label>
           <input className={input} type="email" value={f.email} onChange={e => set('email', e.target.value)} autoComplete="email" required />
         </div>
+      </div>
+      <div>
+        <label htmlFor="alta-clave" className={label}>Crea tu contraseña * (mínimo 8 caracteres)</label>
+        <CampoClave id="alta-clave" value={f.clave} onChange={v => set('clave', v)} nueva />
+        <p className="text-xs text-[#8B96A5] mt-1.5">Con tu email y esta contraseña entrarás siempre en tu portal.</p>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
