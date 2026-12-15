@@ -7,7 +7,7 @@ import { createHash } from 'crypto'
 import { NextRequest } from 'next/server'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { getContractType, renderPlantilla } from './contracts'
-import { direccionCompleta } from './config'
+import { direccionCompleta, domicilioEmpresa } from './config'
 import { generateContractPdf } from './pdf'
 import type { Agente } from './equipo'
 
@@ -31,6 +31,10 @@ export type ContratoFirmado = {
   g360_ip: string | null
 }
 
+// Los acuerdos firmados antes del 15-dic-2026 no guardan el domicilio de la empresa en sus datos:
+// se les aplica el texto que tenían para que la huella siga coincidiendo. No cambiar.
+const DOMICILIO_ANTERIOR = 'Carrer de la Costa Brava, 20, Reus (Tarragona)'
+
 const hoy = () => new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', year: 'numeric' })
 
 // Datos del contrato con lo que hay del agente (para leer o firmar)
@@ -42,6 +46,7 @@ export function datosContrato(a: Agente, fecha = hoy()): Record<string, string> 
     domicilio_agente: a.domicilio || '',
     telefono_agente: `+${a.telefono}`,
     representante: REPRESENTANTE_G360,
+    domicilio_empresa: domicilioEmpresa(),
     fecha,
   }
 }
@@ -49,7 +54,7 @@ export function datosContrato(a: Agente, fecha = hoy()): Record<string, string> 
 // Huella del texto exacto que se firma
 export function hashDocumento(datos: Record<string, string>): string {
   const def = getContractType(TIPO_CONTRATO_AGENTE)!
-  const texto = renderPlantilla(def.plantilla, { ciudad: direccionCompleta(), ...datos })
+  const texto = renderPlantilla(def.plantilla, { ciudad: direccionCompleta(), domicilio_empresa: DOMICILIO_ANTERIOR, ...datos })
   return createHash('sha256').update(texto, 'utf8').digest('hex')
 }
 
@@ -67,7 +72,7 @@ const fechaHora = (iso: string) =>
 
 // PDF del contrato + página final de firmas y evidencias
 export async function pdfContratoFirmado(c: ContratoFirmado): Promise<Uint8Array> {
-  const base = await generateContractPdf({ tipo: c.tipo, datos: c.datos_json })
+  const base = await generateContractPdf({ tipo: c.tipo, datos: { domicilio_empresa: DOMICILIO_ANTERIOR, ...c.datos_json } })
   const pdf = await PDFDocument.load(base)
   const page = pdf.addPage([595.28, 841.89])
   const reg = await pdf.embedFont(StandardFonts.Helvetica)
