@@ -7,7 +7,7 @@ import {
   LogOut, Target, UserPlus, Users, Video, ListChecks, Compass,
 } from 'lucide-react'
 import FirmarContrato from '@/components/equipo/FirmarContrato'
-import { domicilioEmpresa } from '@/lib/config'
+import { config, domicilioEmpresa } from '@/lib/config'
 import {
   ESTADO_AGENTE_LABEL, FORMACION_PASOS, NOSOTROS, TIPO_TAREA_LABEL,
   type Aviso, type ClienteAgente, type EstadoAgente, type Reunion, type Tarea,
@@ -340,6 +340,7 @@ function Portal() {
           className="inline-flex items-center gap-2 rounded-xl bg-[#0F1419] border border-white/5 px-4 py-3 text-white text-sm hover:border-[#C9A84C]/40">
           <MapPin size={16} className="text-[#C9A84C]" /> {domicilioEmpresa()}
         </a>
+        <p className="text-xs text-[#8B96A5] mt-2">{config.contacto.horarioOficina}. Clientes, con cita previa.</p>
       </section>
     </div>
   )

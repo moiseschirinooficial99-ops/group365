@@ -149,3 +149,5 @@
 - `acuerdo_agente` guarda el domicilio en los datos congelados; los firmados antes conservan su texto y su huella (probado).
 - ElevenLabs: Nicol usaba variables propias que nadie rellena en llamadas entrantes. Creado el agente "Nicol entrantes - GROUP 360" (agent_7701m9x7t1edebsr57z2tm9h6gxb).
 - Pendiente: pegar el guion de `docs/NICOL_ENTRANTES.md` en ese agente, publicarlo, asignarlo al WhatsApp del 611 y hacer una llamada de prueba.
+- PR #29 en producción. Horario de oficina (L-V 9:00-12:00 y 17:00-20:00, solo con cita) en web, datos estructurados, bot, equipo y portal. Las citas con José Luis siguen de 9:00 a 19:00 (lib/citas.ts).
+- "Nicol entrantes" publicada y asignada al WhatsApp del 611; falta la llamada de prueba.

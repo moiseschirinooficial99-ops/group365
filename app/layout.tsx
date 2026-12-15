@@ -88,6 +88,12 @@ const jsonLd = {
     addressRegion: config.contacto.provincia,
     addressCountry: 'ES',
   },
+  openingHoursSpecification: config.contacto.tramosOficina.map(t => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: t.abre,
+    closes: t.cierra,
+  })),
   sameAs: [
     config.redes.instagram,
     config.redes.tiktok,

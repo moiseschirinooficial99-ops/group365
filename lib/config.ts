@@ -26,6 +26,9 @@ export const config = {
     provincia: 'Tarragona',
     pais: 'España',
     web: 'https://group360iniciativas.com',
+    // Horario de la OFICINA (solo con cita previa). Las citas con José Luis van aparte: lib/citas.ts (HORARIO).
+    horarioOficina: 'Lunes a viernes, de 9:00 a 12:00 y de 17:00 a 20:00',
+    tramosOficina: [{ abre: '09:00', cierra: '12:00' }, { abre: '17:00', cierra: '20:00' }],
   },
 
   // ── PORTAL eXp ───────────────────────────────────────
