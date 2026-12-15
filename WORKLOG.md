@@ -148,3 +148,4 @@
 - Código postal de la oficina (43205) en config, web, datos estructurados, privacidad, PDF, contratos y, a través de `domicilioEmpresa()`, en el bot y el portal.
 - `acuerdo_agente` guarda el domicilio en los datos congelados; los firmados antes conservan su texto y su huella (probado).
 - ElevenLabs: Nicol usaba variables propias que nadie rellena en llamadas entrantes. Creado el agente "Nicol entrantes - GROUP 360" (agent_7701m9x7t1edebsr57z2tm9h6gxb).
+- Pendiente: pegar el guion de `docs/NICOL_ENTRANTES.md` en ese agente, publicarlo, asignarlo al WhatsApp del 611 y hacer una llamada de prueba.
