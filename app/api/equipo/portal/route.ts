@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { agenteDesdeRequest, codigoInvitacion, PORTAL_COOKIE, SITE } from '@/lib/equipoServer'
 import { FORMACION_PASOS, OBJETIVOS, OBJETIVOS_POR_DEFECTO } from '@/lib/equipo'
+import { fotosAgentes } from '@/lib/fotosAgente'
 import { sendTelegramNotification } from '@/lib/notifications'
 
 const noAutorizado = () => NextResponse.json({ error: 'Sesión no válida' }, { status: 401 })
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
   const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
   const ahora = new Date(Date.now() - 3 * 3600e3).toISOString()
 
-  const [tareas, avisos, reuniones, clientes, referidos, mentorAg, contrato, acceso] = await Promise.all([
+  const [tareas, avisos, reuniones, clientes, referidos, mentorAg, contrato, acceso, fotos] = await Promise.all([
     supabaseAdmin.from('agente_tareas').select('*').eq('agente_id', a.id).neq('estado', 'cancelada')
       .order('estado', { ascending: false }).order('fecha_limite', { ascending: true, nullsFirst: false }).limit(100),
     supabaseAdmin.from('equipo_avisos').select('*').or(`agente_id.is.null,agente_id.eq.${a.id}`)
@@ -22,10 +23,11 @@ export async function GET(req: NextRequest) {
     supabaseAdmin.from('equipo_reuniones').select('*').gte('fecha', ahora)
       .or(`agente_ids.is.null,agente_ids.cs.{${a.id}}`).order('fecha').limit(10),
     supabaseAdmin.from('agente_clientes').select('*').eq('agente_id', a.id).order('created_at', { ascending: false }).limit(100),
-    supabaseAdmin.from('agentes').select('nombre, estado, created_at').eq('referido_por', a.id).neq('estado', 'baja'),
+    supabaseAdmin.from('agentes').select('id, nombre, estado, created_at').eq('referido_por', a.id).neq('estado', 'baja'),
     a.referido_por ? supabaseAdmin.from('agentes').select('nombre').eq('id', a.referido_por).single() : Promise.resolve({ data: null }),
     supabaseAdmin.from('agente_contratos').select('firmado_agente_at, firmado_g360_at, firmante_g360').eq('agente_id', a.id).maybeSingle(),
     supabaseAdmin.from('agente_accesos').select('clave_hash').eq('agente_id', a.id).maybeSingle(),
+    fotosAgentes().catch(() => ({} as Record<string, string>)),
   ])
 
   // Progreso del mes: tareas hechas por tipo + clientes subidos
@@ -41,7 +43,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     agente: {
-      id: a.id, nombre: a.nombre, email: a.email, telefono: a.telefono, zona: a.zona, estado: a.estado,
+      id: a.id, foto: fotos[a.id] || null, nombre: a.nombre, email: a.email, telefono: a.telefono, zona: a.zona, estado: a.estado,
       autonomo: a.autonomo, mentor: a.mentor || null, dni: a.dni || '', domicilio: a.domicilio || '', formacion: a.formacion || {}, created_at: a.created_at,
       le_trajo: (mentorAg as any)?.data?.nombre || 'GROUP 360',
     },
@@ -50,7 +52,7 @@ export async function GET(req: NextRequest) {
     avisos: avisos.data || [],
     reuniones: reuniones.data || [],
     clientes: clientes.data || [],
-    referidos: referidos.data || [],
+    referidos: (referidos.data || []).map((x: any) => ({ nombre: x.nombre, estado: x.estado, foto: fotos[x.id] || null })),
     objetivos,
     tiene_clave: acceso.error ? null : !!acceso.data?.clave_hash, // solo sí/no: el hash no sale nunca
     enlace_referido: `${SITE}/equipo/unete?c=${encodeURIComponent(codigoInvitacion())}&r=${a.id}`,

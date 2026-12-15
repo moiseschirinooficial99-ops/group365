@@ -25,6 +25,7 @@ export default function EquipoPage() {
   const [abierto, setAbierto] = useState<string | null>(null)
   const [pdf, setPdf] = useState<string | null>(null)
   const [contratos, setContratos] = useState<Record<string, { agente: string | null; g360: string | null }>>({})
+  const [fotos, setFotos] = useState<Record<string, string>>({})
   const [firmando, setFirmando] = useState<Agente | null>(null)
   const [firmaG360, setFirmaG360] = useState<string | null>(null)
   const [firmante, setFirmante] = useState('José Luis Jiménez')
@@ -39,6 +40,7 @@ export default function EquipoPage() {
       if (!r.ok) throw new Error(d.error || 'Error')
       setAgentes(d.agentes || [])
       setContratos(d.contratos || {})
+      setFotos(d.fotos || {})
       setCodigo(d.codigo || '')
     } catch (e: any) {
       setAviso(`No se pudo cargar el equipo: ${e.message}. ¿Está creada la tabla agentes (db/sql_equipo.sql)?`)
@@ -179,6 +181,8 @@ export default function EquipoPage() {
     return (
       <div className={`${card} p-4`}>
         <div className="flex flex-wrap items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {fotos[a.id] && <img src={fotos[a.id]} alt="" className="h-11 w-11 rounded-full object-cover" />}
           <button onClick={() => setAbierto(open ? null : a.id)} className="text-left flex-1 min-w-[200px]">
             <p className="text-white font-medium">{a.nombre}</p>
             <p className="text-xs text-[#8B96A5]">

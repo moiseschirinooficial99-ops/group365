@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { isAdmin, unauthorized } from '@/lib/adminAuth'
 import { codigoInvitacion, enlacePortal, whatsappBienvenida } from '@/lib/equipoServer'
+import { fotosAgentes } from '@/lib/fotosAgente'
 import { ESTADOS_AGENTE, FORMACION_PASOS, OBJETIVOS, type Agente } from '@/lib/equipo'
 
 // GET — todos los agentes + código del enlace de alta
@@ -14,7 +15,8 @@ export async function GET(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   const { data: firmas } = await supabaseAdmin.from('agente_contratos').select('agente_id, firmado_agente_at, firmado_g360_at')
   const contratos = Object.fromEntries((firmas || []).map((f: any) => [f.agente_id, { agente: f.firmado_agente_at, g360: f.firmado_g360_at }]))
-  return NextResponse.json({ agentes: data || [], codigo: codigoInvitacion(), contratos })
+  const fotos = await fotosAgentes().catch(() => ({}))
+  return NextResponse.json({ agentes: data || [], codigo: codigoInvitacion(), contratos, fotos })
 }
 
 // PATCH — cambiar estado, notas o quién lo trajo
