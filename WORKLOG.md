@@ -156,3 +156,9 @@
 - Portal del agente en `/equipo` (redirige a `/equipo/portal`): entrada con correo + contraseña, recuperación por WhatsApp, y crear/cambiar contraseña dentro del portal. El alta pide contraseña. El enlace personal sigue funcionando.
 - Contraseña cifrada (scrypt) en `agente_accesos`, aparte de `agentes`. 5 fallos → pausa de 15 min.
 - SQL: `db/sql_acceso_agentes.sql` (ejecutar ANTES de fusionar). Probado en local con base simulada.
+
+## 15-dic-2026 — Portal de agentes: diseño nuevo y foto de perfil
+- Referencia de Moisés (CRM tipo Helix/Workspace): píldoras, tarjetas con esquina recortada, verde lima, modo claro/oscuro. Estilos en `app/equipo/equipo.css` (todo bajo `.eq`, no toca la web pública) y piezas en `components/equipo/portal/`.
+- Secciones: Inicio (agenda del día, tareas, clientes, reunión, objetivos, avisos), Clientes, Formación, Equipo y Mi perfil.
+- Foto de perfil: se recorta en el navegador y se guarda en el almacén privado `agentes-fotos` (se crea solo con la primera foto, sin SQL). Solo la ven agentes con sesión y el panel.
+- PR #31 (acceso con contraseña) en producción.

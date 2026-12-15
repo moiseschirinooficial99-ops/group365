@@ -2,9 +2,9 @@
 import { useState } from 'react'
 import { Eye, EyeOff, KeyRound, Loader2 } from 'lucide-react'
 
-const input = 'w-full rounded-lg bg-[#0F1419] border border-white/10 px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[#C9A84C]/60'
-const etiqueta = 'block text-sm text-[#8B96A5] mb-1.5'
-const boton = 'w-full rounded-lg bg-[#C9A84C] text-[#0F1419] font-semibold py-3 hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2'
+const input = 'w-full rounded-2xl bg-[var(--soft)] border border-transparent px-4 py-3 text-[var(--txt)] placeholder-[var(--sub)] focus:outline-none focus:border-[var(--acento)]'
+const etiqueta = 'block text-sm text-[var(--sub)] mb-1.5'
+const boton = 'w-full rounded-full bg-[var(--inv)] text-[var(--inv-txt)] font-semibold py-3 hover:brightness-110 disabled:opacity-60 flex items-center justify-center gap-2'
 
 export function CampoClave({ id, value, onChange, nueva = false }: { id: string; value: string; onChange: (v: string) => void; nueva?: boolean }) {
   const [ver, setVer] = useState(false)
@@ -13,7 +13,7 @@ export function CampoClave({ id, value, onChange, nueva = false }: { id: string;
       <input id={id} className={`${input} pr-12`} type={ver ? 'text' : 'password'} value={value} onChange={e => onChange(e.target.value)}
         autoComplete={nueva ? 'new-password' : 'current-password'} minLength={nueva ? 8 : undefined} maxLength={100} required />
       <button type="button" onClick={() => setVer(v => !v)} aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-        className="absolute inset-y-0 right-0 px-4 text-[#8B96A5] hover:text-white">
+        className="absolute inset-y-0 right-0 px-4 text-[var(--sub)] hover:text-[var(--txt)]">
         {ver ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
@@ -50,14 +50,14 @@ export function EntrarPortal({ aviso, onDentro }: { aviso?: string; onDentro: ()
   const cambiar = (m: 'entrar' | 'recuperar') => { setModo(m); setError(''); setEnviado(false) }
 
   return (
-    <div className="max-w-md mx-auto rounded-2xl bg-[#161D26] border border-white/5 p-6 sm:p-8">
-      <h1 className="text-2xl text-white font-semibold">{modo === 'entrar' ? 'Entra en tu portal' : 'Recupera tu acceso'}</h1>
-      <p className="text-sm text-[#8B96A5] mt-2 mb-6">
+    <div className="max-w-md mx-auto rounded-[28px] bg-[var(--card)] p-6 sm:p-8">
+      <h1 className="text-2xl text-[var(--txt)] font-semibold">{modo === 'entrar' ? 'Entra en tu portal' : 'Recupera tu acceso'}</h1>
+      <p className="text-sm text-[var(--sub)] mt-2 mb-6">
         {modo === 'entrar' ? 'Con el correo y la contraseña de tu alta en el Equipo 360.' : 'Te mandamos un WhatsApp con un botón para entrar y crear otra contraseña.'}
       </p>
-      {aviso && modo === 'entrar' && <p className="text-sm text-[#C9A84C] mb-4">{aviso}</p>}
+      {aviso && modo === 'entrar' && <p className="text-sm text-[var(--acento)] mb-4">{aviso}</p>}
       {enviado ? (
-        <p className="text-white text-sm" role="status">Si ese correo está en el equipo, te llegará un WhatsApp en un momento. Abre el botón y crea tu contraseña.</p>
+        <p className="text-[var(--txt)] text-sm" role="status">Si ese correo está en el equipo, te llegará un WhatsApp en un momento. Abre el botón y crea tu contraseña.</p>
       ) : (
         <form onSubmit={enviar} className="space-y-4">
           <div>
@@ -70,13 +70,13 @@ export function EntrarPortal({ aviso, onDentro }: { aviso?: string; onDentro: ()
               <CampoClave id="acceso-clave" value={clave} onChange={setClave} />
             </div>
           )}
-          {error && <p className="text-red-400 text-sm" role="alert">{error}</p>}
+          {error && <p className="text-[var(--mal)] text-sm" role="alert">{error}</p>}
           <button type="submit" disabled={cargando} className={boton}>
             {cargando && <Loader2 size={18} className="animate-spin" />} {modo === 'entrar' ? 'Entrar' : 'Enviarme el WhatsApp'}
           </button>
         </form>
       )}
-      <button type="button" onClick={() => cambiar(modo === 'entrar' ? 'recuperar' : 'entrar')} className="mt-5 text-sm text-[#C9A84C] hover:underline">
+      <button type="button" onClick={() => cambiar(modo === 'entrar' ? 'recuperar' : 'entrar')} className="mt-5 text-sm text-[var(--acento)] hover:underline">
         {modo === 'entrar' ? '¿No tienes contraseña o la has olvidado?' : 'Volver a entrar'}
       </button>
     </div>
@@ -110,25 +110,25 @@ export function MiClave({ email, tieneClave, onGuardada }: { email: string; tien
 
   if (tieneClave && !abierto) {
     return (
-      <p className="text-sm text-[#8B96A5]">
-        {hecho && <span className="text-[#1FA67A]">Contraseña guardada. </span>}
+      <p className="text-sm text-[var(--sub)]">
+        {hecho && <span className="text-[var(--acento)]">Contraseña guardada. </span>}
         Entras con {email} en group360iniciativas.com/equipo ·{' '}
-        <button type="button" onClick={() => { setAbierto(true); setHecho(false) }} className="text-[#C9A84C] hover:underline">Cambiar contraseña</button>
+        <button type="button" onClick={() => { setAbierto(true); setHecho(false) }} className="text-[var(--acento)] hover:underline">Cambiar contraseña</button>
       </p>
     )
   }
   return (
-    <section className={`rounded-2xl bg-[#161D26] border border-white/5 p-5 sm:p-6 ${tieneClave ? '' : 'ring-1 ring-[#C9A84C]/50'}`}>
-      <h2 className="flex items-center gap-2 text-lg text-white font-semibold"><KeyRound size={18} className="text-[#C9A84C]" />{tieneClave ? 'Cambia tu contraseña' : 'Crea tu contraseña'}</h2>
-      <p className="text-sm text-[#8B96A5] mt-1 mb-4">Entrarás siempre con <b className="text-white">{email}</b> y esta contraseña, desde cualquier móvil u ordenador.</p>
+    <section className={`rounded-[28px] bg-[var(--card)] p-5 sm:p-6 ${tieneClave ? '' : 'ring-2 ring-[var(--lima)]'}`}>
+      <h2 className="flex items-center gap-2 text-lg text-[var(--txt)] font-semibold"><KeyRound size={18} className="text-[var(--acento)]" />{tieneClave ? 'Cambia tu contraseña' : 'Crea tu contraseña'}</h2>
+      <p className="text-sm text-[var(--sub)] mt-1 mb-4">Entrarás siempre con <b className="text-[var(--txt)]">{email}</b> y esta contraseña, desde cualquier móvil u ordenador.</p>
       <form onSubmit={guardar} className="space-y-3 max-w-md">
         {/* Para que el navegador guarde el correo junto a la contraseña */}
         <input type="email" value={email} autoComplete="username" readOnly hidden />
         <label htmlFor="mi-clave" className={etiqueta}>Contraseña nueva (mínimo 8 caracteres)</label>
         <CampoClave id="mi-clave" value={clave} onChange={setClave} nueva />
-        {error && <p className="text-red-400 text-sm" role="alert">{error}</p>}
+        {error && <p className="text-[var(--mal)] text-sm" role="alert">{error}</p>}
         <button type="submit" disabled={cargando} className={boton}>{cargando && <Loader2 size={18} className="animate-spin" />} Guardar contraseña</button>
-        {tieneClave && <button type="button" onClick={() => setAbierto(false)} className="text-sm text-[#8B96A5] hover:text-white">Cancelar</button>}
+        {tieneClave && <button type="button" onClick={() => setAbierto(false)} className="text-sm text-[var(--sub)] hover:text-[var(--txt)]">Cancelar</button>}
       </form>
     </section>
   )

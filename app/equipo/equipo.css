@@ -1,0 +1,50 @@
+/* Equipo 360: diseño propio del portal. Todo cuelga de .eq para no tocar la web pública. */
+.eq {
+  --bg: #F3F4F5; --card: #FFFFFF; --soft: #ECEEF0; --line: #E0E3E6;
+  --txt: #101213; --sub: #656B72; --lima: #BDF76B; --sobre-lima: #101213;
+  --acento: #3C7300; --mal: #C4262E; --mal-bg: #FFDADA;
+  --inv: #0B0C0D; --inv-2: #1D2022; --inv-txt: #FFFFFF; --inv-sub: #A4ABB2;
+  min-height: 100vh; background: var(--bg); color: var(--txt); font-family: var(--font-eq), sans-serif;
+}
+.eq[data-tema='oscuro'] {
+  --bg: #0B0C0D; --card: #1D2022; --soft: #2A2E31; --line: #34393D;
+  --txt: #FFFFFF; --sub: #A4ABB2; --acento: #BDF76B; --mal: #FF8F8F; --mal-bg: #4A2022;
+  --inv: #FFFFFF; --inv-2: #ECEEF0; --inv-txt: #101213; --inv-sub: #5F656C;
+}
+.eq h1, .eq h2, .eq h3, .eq h4 { font-family: inherit; }
+.eq :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.eq select option { background: var(--card); color: var(--txt); }
+
+.eq-campo {
+  width: 100%; border-radius: 16px; background: var(--soft); color: var(--txt);
+  border: 1px solid transparent; padding: 12px 16px; transition: border-color .15s;
+}
+.eq-campo::placeholder { color: var(--sub); }
+.eq-campo:focus { outline: none; border-color: var(--acento); }
+
+.eq-btn, .eq-btn-lima, .eq-btn-linea {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: transform .15s, opacity .15s;
+}
+.eq-btn { background: var(--inv); color: var(--inv-txt); }
+.eq-btn-lima { background: var(--lima); color: var(--sobre-lima); }
+.eq-btn-linea { border: 1px solid var(--line); color: var(--txt); }
+.eq-btn:active, .eq-btn-lima:active, .eq-btn-linea:active { transform: scale(.97); }
+.eq-btn:disabled, .eq-btn-lima:disabled, .eq-btn-linea:disabled { opacity: .55; }
+
+.eq-tarjeta { position: relative; background: var(--card); border-radius: 26px; padding: 20px; }
+.eq-lima { background: var(--lima); --txt: #101213; --sub: #3B4A22; --soft: #D4FA9C; --line: #8FC944; --acento: #101213; --mal: #9B1118; color: #101213; }
+
+/* Esquina recortada: hueco del color del fondo con las dos curvas de unión */
+.eq-muesca { position: absolute; top: 0; right: 0; width: 58px; height: 58px; background: var(--bg); border-bottom-left-radius: 29px; }
+.eq-muesca::before, .eq-muesca::after { content: ''; position: absolute; width: 20px; height: 20px; background: radial-gradient(circle at 0 100%, transparent 19.5px, var(--bg) 20px); }
+.eq-muesca::before { left: -20px; top: 0; }
+.eq-muesca::after { right: 0; bottom: -20px; }
+.eq-muesca > * { position: absolute; top: 0; right: 0; width: 48px; height: 48px; border-radius: 50%; background: var(--eq-hueco, var(--card)); color: var(--eq-hueco-txt, var(--txt)); display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; }
+.eq-muesca > a:hover, .eq-muesca > button:hover { background: var(--inv); color: var(--inv-txt); }
+
+.eq-sin-barra { scrollbar-width: none; }
+.eq-sin-barra::-webkit-scrollbar { display: none; }
+@keyframes eq-entra { from { opacity: 0; transform: translateY(10px); } }
+.eq-vista { animation: eq-entra .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { .eq *, .eq-vista { animation: none !important; transition: none !important; } }
