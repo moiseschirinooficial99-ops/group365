@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   const inicioMes = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString()
   const ahora = new Date(Date.now() - 3 * 3600e3).toISOString()
 
-  const [tareas, avisos, reuniones, clientes, referidos, mentorAg, contrato] = await Promise.all([
+  const [tareas, avisos, reuniones, clientes, referidos, mentorAg, contrato, acceso] = await Promise.all([
     supabaseAdmin.from('agente_tareas').select('*').eq('agente_id', a.id).neq('estado', 'cancelada')
       .order('estado', { ascending: false }).order('fecha_limite', { ascending: true, nullsFirst: false }).limit(100),
     supabaseAdmin.from('equipo_avisos').select('*').or(`agente_id.is.null,agente_id.eq.${a.id}`)
@@ -25,6 +25,7 @@ export async function GET(req: NextRequest) {
     supabaseAdmin.from('agentes').select('nombre, estado, created_at').eq('referido_por', a.id).neq('estado', 'baja'),
     a.referido_por ? supabaseAdmin.from('agentes').select('nombre').eq('id', a.referido_por).single() : Promise.resolve({ data: null }),
     supabaseAdmin.from('agente_contratos').select('firmado_agente_at, firmado_g360_at, firmante_g360').eq('agente_id', a.id).maybeSingle(),
+    supabaseAdmin.from('agente_accesos').select('clave_hash').eq('agente_id', a.id).maybeSingle(),
   ])
 
   // Progreso del mes: tareas hechas por tipo + clientes subidos
@@ -51,6 +52,7 @@ export async function GET(req: NextRequest) {
     clientes: clientes.data || [],
     referidos: referidos.data || [],
     objetivos,
+    tiene_clave: acceso.error ? null : !!acceso.data?.clave_hash, // solo sí/no: el hash no sale nunca
     enlace_referido: `${SITE}/equipo/unete?c=${encodeURIComponent(codigoInvitacion())}&r=${a.id}`,
   })
 }

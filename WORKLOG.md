@@ -151,3 +151,8 @@
 - Pendiente: pegar el guion de `docs/NICOL_ENTRANTES.md` en ese agente, publicarlo, asignarlo al WhatsApp del 611 y hacer una llamada de prueba.
 - PR #29 en producción. Horario de oficina (L-V 9:00-12:00 y 17:00-20:00, solo con cita) en web, datos estructurados, bot, equipo y portal. Las citas con José Luis siguen de 9:00 a 19:00 (lib/citas.ts).
 - "Nicol entrantes" publicada y asignada al WhatsApp del 611; falta la llamada de prueba.
+
+## 15-dic-2026 — Acceso de agentes con correo y contraseña
+- Portal del agente en `/equipo` (redirige a `/equipo/portal`): entrada con correo + contraseña, recuperación por WhatsApp, y crear/cambiar contraseña dentro del portal. El alta pide contraseña. El enlace personal sigue funcionando.
+- Contraseña cifrada (scrypt) en `agente_accesos`, aparte de `agentes`. 5 fallos → pausa de 15 min.
+- SQL: `db/sql_acceso_agentes.sql` (ejecutar ANTES de fusionar). Probado en local con base simulada.

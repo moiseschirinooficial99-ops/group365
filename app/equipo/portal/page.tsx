@@ -6,6 +6,7 @@ import {
   Bell, CalendarPlus, Check, CheckCircle2, Circle, Copy, FileText, GraduationCap, Loader2,
   LogOut, Target, UserPlus, Users, Video, ListChecks, Compass,
 } from 'lucide-react'
+import { EntrarPortal, MiClave } from '@/components/equipo/AccesoPortal'
 import FirmarContrato from '@/components/equipo/FirmarContrato'
 import { config, domicilioEmpresa } from '@/lib/config'
 import {
@@ -24,6 +25,7 @@ type Datos = {
   referidos: { nombre: string; estado: EstadoAgente }[]
   objetivos: { id: string; label: string; meta: number; hecho: number }[]
   enlace_referido: string
+  tiene_clave: boolean | null
 }
 
 const card = 'rounded-2xl bg-[#161D26] border border-white/5 p-5 sm:p-6'
@@ -60,7 +62,7 @@ function Portal() {
   const cargar = useCallback(async () => {
     const r = await fetch('/api/equipo/portal', { cache: 'no-store' })
     if (r.status === 401) { setSinSesion(true); return }
-    if (r.ok) setD(await r.json())
+    if (r.ok) { setD(await r.json()); setSinSesion(false) }
   }, [])
   useEffect(() => { cargar() }, [cargar])
 
@@ -105,12 +107,7 @@ function Portal() {
 
   if (sinSesion) {
     return (
-      <div className={`${card} text-center py-14`}>
-        <p className="text-white text-lg">{errorEnlace ? 'Este enlace ya no es válido.' : 'Entra con tu enlace personal.'}</p>
-        <p className="text-[#8B96A5] mt-3 max-w-sm mx-auto">
-          Abre el botón <b className="text-white">«Abrir mi portal»</b> del WhatsApp que te envió GROUP 360. Si no lo encuentras, pídeselo a José Luis.
-        </p>
-      </div>
+      <EntrarPortal aviso={errorEnlace ? 'Ese enlace ya no es válido. Entra con tu correo y contraseña.' : undefined} onDentro={cargar} />
     )
   }
   if (!d) return <div className="flex justify-center py-24"><Loader2 className="animate-spin text-[#C9A84C]" /></div>
@@ -133,6 +130,8 @@ function Portal() {
         </div>
         <button onClick={salir} className="flex items-center gap-1.5 text-sm text-[#8B96A5] hover:text-white"><LogOut size={15} /> Salir</button>
       </div>
+
+      {d.tiene_clave !== null && <MiClave email={a.email} tieneClave={d.tiene_clave} onGuardada={cargar} />}
 
       {/* Contrato: arriba del todo mientras no esté firmado */}
       <section className={`${card} ${!d.contrato?.firmado_agente_at ? 'ring-1 ring-[#C9A84C]/50' : ''}`}>
